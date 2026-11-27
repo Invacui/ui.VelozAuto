@@ -23,7 +23,7 @@ const CARDS: Card[] = [
     text: 'Whether you are picking your next ride or letting one go, Veloz Auto keeps every step simple, transparent and secure.',
     tone: 'primary',
     stats: [
-      { value: '50,000+', label: 'Vehicles listed' },
+      { value: '500+', label: 'Vehicles listed' },
       { value: '200-point', label: 'Quality check' },
       { value: '24 hrs', label: 'Avg. sell time' },
     ],
