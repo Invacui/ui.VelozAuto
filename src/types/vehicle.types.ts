@@ -19,7 +19,6 @@ export interface VehicleImage {
     | 'EXTERIOR'
     | 'INTERIOR'
     | 'ENGINE'
-    | 'ODOMETER'
     | 'DOCUMENTS'
     | 'TYRES'
     | 'FRONT'
@@ -38,8 +37,6 @@ export interface VehicleCard {
   brandName: string;
   model: string;
   variant?: string | null;
-  manufacturingYear: number;
-  kmDriven: number;
   fuelType: string;
   transmission: string;
   ownerCount?: OwnerCount | null;
@@ -81,7 +78,6 @@ export interface Vehicle {
   brandName: string;
   model: string;
   variant?: string | null;
-  manufacturingYear: number;
   color?: string | null;
 
   fuelType: string;
@@ -92,7 +88,6 @@ export interface Vehicle {
   mileageKmpl?: number | null;
   batteryCapacityKwh?: number | null;
 
-  kmDriven: number;
   ownerCount?: OwnerCount | null;
   seats?: number | null;
 
@@ -163,7 +158,6 @@ export interface VehicleFiltersMeta {
   subCategories: string[];
   states: string[];
   priceRange?: { min: number; max: number };
-  yearRange?: { min: number; max: number };
 }
 
 export interface VehicleListParams {
@@ -182,12 +176,8 @@ export interface VehicleListParams {
   city?: string;
   minPrice?: number;
   maxPrice?: number;
-  minYear?: number;
-  maxYear?: number;
-  minKm?: number;
-  maxKm?: number;
   isInspected?: boolean;
   isFeatured?: boolean;
-  sort?: 'newest' | 'price_asc' | 'price_desc' | 'km_asc' | 'year_desc';
+  sort?: 'newest' | 'price_asc' | 'price_desc';
   status?: VehicleStatus;
 }

@@ -17,7 +17,6 @@ export type SellImageTag =
   | 'BACK'
   | 'SIDES'
   | 'INTERIOR'
-  | 'ODOMETER'
   | 'ENGINE'
   | 'TYRES'
   | 'RC_COPY';
@@ -48,14 +47,11 @@ export interface SellRequest {
   brandName?: string;
   model?: string | null;
   variant?: string | null;
-  manufacturingYear?: number | null;
-  registrationYear?: number | null;
   color?: string | null;
   fuelType?: string | null;
   transmission?: string | null;
   engineCapacityCc?: number | null;
   powerBhp?: number | null;
-  kmDriven?: number | null;
   condition?: string | null;
   ownerCount?: string | null;
   seats?: number | null;
@@ -110,14 +106,11 @@ export interface CreateSellRequestDto {
   brandName?: string;
   model?: string;
   variant?: string;
-  manufacturingYear?: number;
-  registrationYear?: number;
   color?: string;
   fuelType?: string;
   transmission?: string;
   engineCapacityCc?: number;
   powerBhp?: number;
-  kmDriven?: number;
   condition?: string;
   ownerCount?: string;
   seats?: number;

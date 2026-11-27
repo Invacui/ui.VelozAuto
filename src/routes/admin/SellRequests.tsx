@@ -26,7 +26,7 @@ import { ROUTES } from '@/constants/routes';
 import {
   SELL_REQUEST_STATUS_LABELS, SELL_REQUEST_STATUS_TONE, SELL_REQUEST_STATUS_FLOW,
 } from '@/constants/statusMaps';
-import { formatCurrency, formatKm, formatDateTime, getApiErrorMessage, titleCase } from '@/lib/utils';
+import { formatCurrency, formatDateTime, getApiErrorMessage, titleCase } from '@/lib/utils';
 import { useDebounce } from '@/hooks/useDebounce';
 import type { SellRequest, SellRequestStatus, ConvertResult } from '@/types/sellRequest.types';
 
@@ -155,7 +155,7 @@ export default function AdminSellRequests() {
       render: (r) => (
         <div>
           <p className="text-sm">{[brandLabel(r.brand) || r.brandName, r.model].filter(Boolean).join(' ')}</p>
-          <p className="text-xs text-muted-foreground">{titleCase(r.category)} · {r.manufacturingYear} · {formatKm(r.kmDriven)}</p>
+          <p className="text-xs text-muted-foreground">{titleCase(r.category)}</p>
         </div>
       ),
     },
@@ -235,12 +235,10 @@ export default function AdminSellRequests() {
                       <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                         <span>{titleCase(active.category)}</span>
                         <span>{titleCase(active.usageType)}</span>
-                        <span>{active.manufacturingYear}</span>
-                        <span>{formatKm(active.kmDriven)}</span>
                         <span>{titleCase(active.fuelType)}</span>
                         <span>{titleCase(active.transmission)}</span>
                         <span>{titleCase(active.registrationState)}</span>
-                        <span>{active.registrationCity || active.registrationState || '—'}</span>
+                        <span>{active.registrationCity || active.registrationState || '�?"'}</span>
                         <span>Insurance: {titleCase(active.insuranceType)}</span>
                         <span>Loan: {titleCase(active.loanStatus)}</span>
                         <span>Accident: {titleCase(active.accidentHistory)}</span>

@@ -162,41 +162,7 @@ export function VehicleFilters({ filters, onChange, onClear, variant = 'sidebar'
         </div>
       </FilterGroup>
 
-      <FilterGroup bar={bar} className="w-56" label="Year">
-        <div className="flex items-center gap-2">
-          <Input
-            type="number"
-            placeholder="From"
-            value={filters.minYear ?? ''}
-            onChange={(e) => onChange({ minYear: e.target.value ? Number(e.target.value) : undefined })}
-          />
-          <span className="text-muted-foreground">–</span>
-          <Input
-            type="number"
-            placeholder="To"
-            value={filters.maxYear ?? ''}
-            onChange={(e) => onChange({ maxYear: e.target.value ? Number(e.target.value) : undefined })}
-          />
-        </div>
-      </FilterGroup>
-
-      <FilterGroup bar={bar} className="w-56" label="KM driven">
-        <div className="flex items-center gap-2">
-          <Input
-            type="number"
-            placeholder="Min"
-            value={filters.minKm ?? ''}
-            onChange={(e) => onChange({ minKm: e.target.value ? Number(e.target.value) : undefined })}
-          />
-          <span className="text-muted-foreground">–</span>
-          <Input
-            type="number"
-            placeholder="Max"
-            value={filters.maxKm ?? ''}
-            onChange={(e) => onChange({ maxKm: e.target.value ? Number(e.target.value) : undefined })}
-          />
-        </div>
-      </FilterGroup>
+      {/* year and km-driven filters removed */}
 
       <FilterGroup bar={bar} label="Location">
         <div className="space-y-2">

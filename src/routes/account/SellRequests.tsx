@@ -102,7 +102,7 @@ function SellRequestCard({ request: r }: { request: SellRequest }) {
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <p className="text-sm font-semibold">
-              {r.manufacturingYear} {r.brandName || (typeof r.brand === 'object' && r.brand ? r.brand.name : '')} {r.model}
+              {r.brandName || (typeof r.brand === 'object' && r.brand ? r.brand.name : '')} {r.model}
             </p>
             <p className="text-xs text-muted-foreground">
               Requested {formatDate(r.createdAt)} · Expected {formatCurrency(r.expectedPrice)}

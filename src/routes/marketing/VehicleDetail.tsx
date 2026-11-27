@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Heart, Share2, MapPin, Gauge, Fuel, Calendar, Cog, User, ShieldCheck, GitCompare,
+  Heart, Share2, MapPin, Fuel, Cog, User, ShieldCheck, GitCompare,
   Phone, MessageSquare, CheckCircle2, Info, Star,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -24,7 +24,7 @@ import { ROUTES } from '@/constants/routes';
 import { SITE_URL } from '@/lib/seo';
 import { CATEGORY_LABELS } from '@/constants/vehicleEnums';
 import {
-  cn, formatCurrency, formatINRCompact, formatKm, titleCase,
+  cn, formatCurrency, formatINRCompact, titleCase,
 } from '@/lib/utils';
 import type { Vehicle } from '@/types/vehicle.types';
 import type { BuyRequestType } from '@/types/buyRequest.types';
@@ -95,7 +95,7 @@ export default function VehicleDetail() {
   }
 
   const v = vehicle;
-  const title = `${v.manufacturingYear} ${v.brandName} ${v.model}${v.variant ? ` ${v.variant}` : ''}`;
+  const title = `${v.brandName} ${v.model}${v.variant ? ` ${v.variant}` : ''}`;
   const location = [v.locationCity, v.locationState].filter(Boolean).join(', ');
 
   const share = async () => {
@@ -127,7 +127,6 @@ export default function VehicleDetail() {
         ['Brand', v.brandName],
         ['Model', v.model],
         ['Variant', v.variant],
-        ['Manufactured', v.manufacturingYear],
         ['Colour', v.color],
         ['Seats', v.seats],
       ],
@@ -142,7 +141,6 @@ export default function VehicleDetail() {
         ['Torque', v.torqueNm ? `${v.torqueNm} Nm` : undefined],
         ['Mileage', v.mileageKmpl ? `${v.mileageKmpl} kmpl` : undefined],
         ['Battery capacity', v.batteryCapacityKwh ? `${v.batteryCapacityKwh} kWh` : undefined],
-        ['KM driven', formatKm(v.kmDriven)],
         ['Owners', v.ownerCount ? titleCase(v.ownerCount) : undefined],
       ],
     },
@@ -155,7 +153,7 @@ export default function VehicleDetail() {
         ['Tyre condition', v.tyreCondition ? titleCase(v.tyreCondition) : undefined],
         ['Modifications', v.modifications],
         ['Inspection score', v.inspectionScore != null ? `${v.inspectionScore}/100` : undefined],
-        ['Warranty', v.warrantyMonths ? `${v.warrantyMonths} months / ${formatKm(v.warrantyKm)}` : undefined],
+        ['Warranty', v.warrantyMonths ? `${v.warrantyMonths} months${v.warrantyKm != null ? ` / ${v.warrantyKm.toLocaleString('en-IN')} km` : ''}` : undefined],
       ],
     },
   ];
@@ -237,13 +235,11 @@ export default function VehicleDetail() {
               <CardHeader><CardTitle>Overview</CardTitle></CardHeader>
               <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {[
-                  { icon: Calendar, label: 'Year', value: v.manufacturingYear },
-                  { icon: Gauge, label: 'KM driven', value: formatKm(v.kmDriven) },
                   { icon: Fuel, label: 'Fuel', value: titleCase(v.fuelType) },
                   { icon: Cog, label: 'Transmission', value: titleCase(v.transmission) },
-                  { icon: User, label: 'Owners', value: v.ownerCount ? titleCase(v.ownerCount) : '—' },
-                  { icon: Star, label: 'Colour', value: v.color || '—' },
-                  { icon: MapPin, label: 'Location', value: location || '—' },
+                  { icon: User, label: 'Owners', value: v.ownerCount ? titleCase(v.ownerCount) : '�?"' },
+                  { icon: Star, label: 'Colour', value: v.color || '�?"' },
+                  { icon: MapPin, label: 'Location', value: location || '�?"' },
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} className="flex items-center gap-2">
                     <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />

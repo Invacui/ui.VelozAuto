@@ -36,14 +36,6 @@ const FALLBACK_MAKES = [
   'Bajaj Auto', 'TVS', 'Hero MotoCorp', 'Royal Enfield', 'Yamaha', 'KTM', 'Ola Electric', 'Ather Energy',
 ];
 
-const numeric = (message: string) =>
-  z.preprocess(
-    (v) => (v === '' || v === undefined || v === null ? undefined : Number(v)),
-    z.number({ invalid_type_error: message }),
-  );
-
-const currentYear = new Date().getFullYear();
-
 const schema = z.object({
   name: z.string().trim().min(2, 'Please enter your full name'),
   email: z.string().trim().email('Enter a valid email address').optional().or(z.literal('')),
@@ -51,10 +43,6 @@ const schema = z.object({
   brandName: z.string().trim().min(1, 'Please select a make'),
   brand: z.string().optional().or(z.literal('')),
   model: z.string().trim().min(1, 'Please enter the model'),
-  manufacturingYear: numeric('Enter the year')
-    .refine((n) => Number.isInteger(n), 'Enter a valid year')
-    .refine((n) => (n as number) >= 1980 && (n as number) <= currentYear + 1, 'Enter a valid year'),
-  kmDriven: numeric('Enter the mileage').refine((n) => (n as number) >= 0, 'Enter the mileage'),
   condition: z.string().min(1, 'Select the vehicle condition'),
   description: z.string().trim().optional().or(z.literal('')),
 });
@@ -95,8 +83,6 @@ export default function Sell() {
       brandName: '',
       brand: '',
       model: '',
-      manufacturingYear: '' as any,
-      kmDriven: '' as any,
       condition: '',
       description: '',
     },
@@ -127,8 +113,6 @@ export default function Sell() {
         brandName: data.brandName,
         brand: data.brand || undefined,
         model: data.model,
-        manufacturingYear: data.manufacturingYear,
-        kmDriven: data.kmDriven,
         condition: data.condition,
         description: data.description || undefined,
         sellerType: 'INDIVIDUAL',
@@ -249,14 +233,6 @@ export default function Sell() {
                   <Field label="Model" error={errors.model?.message}>
                     <Input placeholder="e.g. Ford Transit" {...register('model')} />
                   </Field>
-
-                  <Field label="Year" error={errors.manufacturingYear?.message}>
-                    <Input type="number" inputMode="numeric" placeholder="2021" {...register('manufacturingYear')} />
-                  </Field>
-
-                  <Field label="Mileage (km)" error={errors.kmDriven?.message}>
-                    <Input type="number" inputMode="numeric" placeholder="62,000" {...register('kmDriven')} />
-                  </Field>
                 </div>
 
                 <Field label="Vehicle condition" error={errors.condition?.message}>
@@ -288,7 +264,7 @@ export default function Sell() {
                     items={images}
                     onChange={setImages}
                     max={6}
-                    tags={['FRONT', 'BACK', 'SIDES', 'INTERIOR', 'ODOMETER', 'ENGINE', 'TYRES', 'RC_COPY']}
+                    tags={['FRONT', 'BACK', 'SIDES', 'INTERIOR', 'ENGINE', 'TYRES', 'RC_COPY']}
                     label="Add photo"
                   />
                 </Field>

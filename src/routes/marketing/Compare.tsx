@@ -10,14 +10,12 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectCompare, removeCompare, clearCompare } from '@/store/compare.slice';
 import { ROUTES } from '@/constants/routes';
 import { CATEGORY_LABELS } from '@/constants/vehicleEnums';
-import { cn, formatCurrency, formatINRCompact, formatKm, titleCase } from '@/lib/utils';
+import { cn, formatCurrency, formatINRCompact, titleCase } from '@/lib/utils';
 import type { Vehicle } from '@/types/vehicle.types';
 
 const ROWS: { label: string; get: (v: Vehicle) => string | number | null | undefined }[] = [
   { label: 'Price', get: (v) => (v.isRateOnRequest ? 'Rate on request' : formatCurrency(v.price)) },
   { label: 'Category', get: (v) => CATEGORY_LABELS[v.category] || titleCase(v.category) },
-  { label: 'Year', get: (v) => v.manufacturingYear },
-  { label: 'KM driven', get: (v) => formatKm(v.kmDriven) },
   { label: 'Fuel', get: (v) => titleCase(v.fuelType) },
   { label: 'Transmission', get: (v) => titleCase(v.transmission) },
   { label: 'Owners', get: (v) => titleCase(v.ownerCount) },
@@ -91,7 +89,7 @@ export default function Compare() {
                           {v.images?.[0]?.url && (
                             <img src={v.images[0].url} alt="" width={640} height={280} className="mb-2 h-28 w-full rounded-lg object-cover" />
                           )}
-                          <p className="text-left text-sm font-semibold">{v.manufacturingYear} {v.brandName} {v.model}</p>
+                          <p className="text-left text-sm font-semibold">{v.brandName} {v.model}</p>
                           <p className="text-left text-sm font-bold text-primary">{formatINRCompact(v.price)}</p>
                         </Link>
                       </div>

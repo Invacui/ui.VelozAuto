@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Heart, Gauge, Fuel, MapPin, Calendar, Scale } from 'lucide-react';
-import { cn, formatINRCompact, formatKm, titleCase } from '@/lib/utils';
+import { Heart, Fuel, MapPin, Scale } from 'lucide-react';
+import { cn, formatINRCompact, titleCase } from '@/lib/utils';
 import { ROUTES } from '@/constants/routes';
 import { CATEGORY_LABELS } from '@/constants/vehicleEnums';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -85,7 +85,7 @@ export function VehicleCard({ vehicle, onWishlistToggle, isWishlisted }: Props) 
             to={ROUTES.vehicleDetail(vehicle.slug)}
             className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold hover:text-primary"
           >
-            {vehicle.manufacturingYear} {vehicle.brandName} {vehicle.model}
+            {vehicle.brandName} {vehicle.model}
             {vehicle.variant ? ` ${vehicle.variant}` : ''}
           </Link>
         </div>
@@ -107,12 +107,6 @@ export function VehicleCard({ vehicle, onWishlistToggle, isWishlisted }: Props) 
           </Link>
         )}
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="h-3 w-3" /> {vehicle.manufacturingYear}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Gauge className="h-3 w-3" /> {formatKm(vehicle.kmDriven)}
-          </span>
           <span className="inline-flex items-center gap-1">
             <Fuel className="h-3 w-3" /> {titleCase(vehicle.fuelType)}
           </span>

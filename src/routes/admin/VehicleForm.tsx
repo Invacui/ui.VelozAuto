@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -33,7 +33,7 @@ import { pincodeSchema } from '@/lib/validations';
 import { cn, getApiErrorMessage, titleCase } from '@/lib/utils';
 import type { Vehicle } from '@/types/vehicle.types';
 
-const IMAGE_TAGS = ['EXTERIOR', 'INTERIOR', 'ENGINE', 'ODOMETER', 'DOCUMENTS', 'TYRES', 'FRONT', 'BACK', 'SIDE'];
+const IMAGE_TAGS = ['EXTERIOR', 'INTERIOR', 'ENGINE', 'DOCUMENTS', 'TYRES', 'FRONT', 'BACK', 'SIDE'];
 const NONE = '__none__';
 
 const optNum = z.preprocess(
@@ -50,7 +50,6 @@ const schema = z.object({
   brandName: z.string().trim().min(1, 'Brand is required'),
   model: z.string().trim().min(1, 'Model is required'),
   variant: optStr,
-  manufacturingYear: z.coerce.number().int().min(1980),
   color: optStr,
   fuelType: z.string().min(1, 'Fuel type is required'),
   transmission: z.string().min(1, 'Transmission is required'),
@@ -59,7 +58,6 @@ const schema = z.object({
   torqueNm: optNum,
   mileageKmpl: optNum,
   batteryCapacityKwh: optNum,
-  kmDriven: z.coerce.number().min(0, 'KM driven is required'),
   ownerCount: z.string().min(1, 'Select ownership'),
   seats: optNum,
   price: optNum,
@@ -113,7 +111,6 @@ const EMPTY: Partial<FormValues> = {
   category: 'PASSENGER_CAR',
   usageType: 'PRIVATE',
   status: 'DRAFT',
-  manufacturingYear: new Date().getFullYear() - 3,
   isPriceNegotiable: true,
 };
 
@@ -219,9 +216,9 @@ export default function VehicleForm() {
   // Row counts at sm:grid-cols-2 (items per row = 2) for pairing sections of equal height.
   const cols = 2;
   const rowsOf = (items: number) => Math.ceil(items / cols);
-  const basicsRows = rowsOf(7 + (category === 'COMMERCIAL' ? 1 : 0));
+  const basicsRows = rowsOf(6 + (category === 'COMMERCIAL' ? 1 : 0));
   const pricingRows = rowsOf(2 + (isRateOnRequest ? 0 : 2));
-  const specsRows = rowsOf(10);
+  const specsRows = rowsOf(9);
   const conditionRows = rowsOf(6) + 1; // grid + modifications row
   const commercialRows = rowsOf(9);
   const caravanRows = rowsOf(5);
@@ -379,7 +376,6 @@ export default function VehicleForm() {
                 </F>
                 <F label="Model" error={errors.model?.message}><Input {...register('model')} /></F>
                 <F label="Variant"><Input {...register('variant')} /></F>
-                <F label="Manufacturing year" error={errors.manufacturingYear?.message}><Input type="number" {...register('manufacturingYear')} /></F>
                 <F label="Colour"><Input {...register('color')} /></F>
               </div>
             </Section>
@@ -419,7 +415,6 @@ export default function VehicleForm() {
                     <SelectContent>{TRANSMISSIONS.map((t) => <SelectItem key={t} value={t}>{titleCase(t)}</SelectItem>)}</SelectContent>
                   </Select>
                 </F>
-                <F label="KM driven" error={errors.kmDriven?.message}><Input type="number" {...register('kmDriven')} /></F>
                 <F label="Ownership" error={errors.ownerCount?.message}>
                   <Select value={watch('ownerCount') || ''} onValueChange={(v) => setValue('ownerCount', v, { shouldValidate: true })}>
                     <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>

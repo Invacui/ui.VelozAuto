@@ -26,14 +26,12 @@ const SORTS = [
   { value: 'newest', label: 'Newest first' },
   { value: 'price_asc', label: 'Price: Low to High' },
   { value: 'price_desc', label: 'Price: High to Low' },
-  { value: 'km_asc', label: 'KM: Low to High' },
-  { value: 'year_desc', label: 'Year: Newest' },
 ];
 
 const FILTER_KEYS = [
   'category', 'usageType', 'subCategory', 'brand', 'fuelType', 'transmission',
-  'ownerCount', 'state', 'city', 'minPrice', 'maxPrice', 'minYear', 'maxYear',
-  'minKm', 'maxKm', 'isInspected', 'isFeatured',
+  'ownerCount', 'state', 'city', 'minPrice', 'maxPrice',
+  'isInspected', 'isFeatured',
 ] as const;
 
 export default function Vehicles() {

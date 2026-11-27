@@ -39,12 +39,6 @@ export function formatINRCompact(amount: number | null | undefined): string {
   return formatCurrency(amount);
 }
 
-/** 42000 → "42,000 km". */
-export function formatKm(km: number | null | undefined): string {
-  if (km == null || Number.isNaN(km)) return '—';
-  return `${km.toLocaleString('en-IN')} km`;
-}
-
 /** "MH12AB1234" → "MH12**1234" (public-safe mask). */
 export function maskRegNumber(reg?: string | null): string {
   if (!reg) return '—';

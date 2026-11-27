@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-scroll';
+import { cn } from '@/lib/utils';
 
 interface SectionItem {
   id: string;
@@ -21,6 +22,39 @@ const SECTIONS: SectionItem[] = [
 
 export function SectionGutter() {
   const [hovered, setHovered] = useState<string | null>(null);
+  const [active, setActive] = useState(SECTIONS[0].id);
+
+  useEffect(() => {
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const marker = window.innerHeight * 0.35;
+      let current = SECTIONS[0].id;
+
+      SECTIONS.forEach(({ id }) => {
+        const el = document.getElementById(id);
+        if (!el || el.getClientRects().length === 0) return;
+        if (el.getBoundingClientRect().top <= marker) current = id;
+      });
+
+      setActive(current);
+    };
+
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
     <div className="fixed right-3 top-1/2 z-50 hidden -translate-y-1/2 sm:block md:right-5 lg:right-6">
@@ -37,13 +71,13 @@ export function SectionGutter() {
           >
             <Link
               to={section.id}
-              spy
               smooth
               duration={500}
               offset={-72}
-              hashSpy
-              activeClass="[&>span]:w-4 [&>span]:bg-primary"
-              className="group flex h-4 cursor-pointer items-center justify-end"
+              className={cn(
+                'group flex h-4 cursor-pointer items-center justify-end',
+                active === section.id && '[&>span]:w-4 [&>span]:bg-primary',
+              )}
               aria-label={`Go to ${section.title}`}
             >
               <span className="block h-[3px] w-4 rounded-full !bg-blend-difference bg-gray-500 transition-all duration-300 ease-out group-hover:w-6 group-hover:bg-gray-500" />

@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "https://api.velozauto.in/sitemap.xml" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

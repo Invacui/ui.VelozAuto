@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ShoppingBag, CheckCircle2, Circle, Car } from 'lucide-react';
@@ -70,7 +70,7 @@ export default function BuyRequests() {
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold">{v?.title || 'Vehicle request'}</p>
                         <p className="text-xs text-muted-foreground">
-                          {v ? `${v.manufacturingYear} · ${v.fuelType} · ${v.locationCity || '—'}` : 'Vehicle no longer listed'}
+                          {v ? [v.fuelType, v.locationCity].filter(Boolean).join(' • ') || '—' : 'Vehicle no longer listed'}
                         </p>
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           Requested {formatDate(r.createdAt)}

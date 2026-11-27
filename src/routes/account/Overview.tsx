@@ -103,7 +103,7 @@ export default function AccountOverview() {
                   {(sell.data?.data ?? []).map((r) => (
                     <li key={r._id || r.id} className="flex items-center justify-between gap-3 py-2">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{r.manufacturingYear} {r.brandName || ''} {r.model}</p>
+                        <p className="truncate text-sm font-medium">{[r.brandName, r.model].filter(Boolean).join(' ')}</p>
                         <p className="text-xs text-muted-foreground">{formatDate(r.createdAt)}</p>
                       </div>
                       <StatusBadge label={SELL_REQUEST_STATUS_LABELS[r.status]} tone={SELL_REQUEST_STATUS_TONE[r.status]} />
