@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { ShoppingBag, CheckCircle2, Circle, Car } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ShoppingBag, CheckCircle2, Circle, Car, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,10 +19,13 @@ import {
 import { cn, formatDate, formatDateTime } from '@/lib/utils';
 import { getBudgetRangeLabel } from '@/constants/vehicleEnums';
 import type { BuyRequest } from '@/types/buyRequest.types';
+import { RequestContactDialog } from '@/components/auth/RequestContactDialog';
 
 export default function BuyRequests() {
+  const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<BuyRequest | null>(null);
+  const [contactTarget, setContactTarget] = useState<BuyRequest | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: queryKeys.buyRequests.mine({ page, limit: 10 }),
@@ -80,6 +83,9 @@ export default function BuyRequests() {
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <StatusBadge label={BUY_REQUEST_STATUS_LABELS[r.status]} tone={BUY_REQUEST_STATUS_TONE[r.status]} />
+                      <Button size="sm" variant="ghost" onClick={() => setContactTarget(r)}>
+                        <Pencil className="mr-1 h-3.5 w-3.5" /> Update number
+                      </Button>
                       <Button size="sm" variant="outline" onClick={() => setSelected(r)}>Details</Button>
                     </div>
                   </CardContent>
@@ -156,6 +162,17 @@ export default function BuyRequests() {
           )}
         </DialogContent>
       </Dialog>
+
+      {contactTarget && (
+        <RequestContactDialog
+          open
+          onOpenChange={(open) => !open && setContactTarget(null)}
+          kind="buy"
+          requestId={contactTarget._id || contactTarget.id!}
+          currentPhone={contactTarget.phone}
+          onUpdated={() => qc.invalidateQueries({ queryKey: queryKeys.buyRequests.mine({ page, limit: 10 }) })}
+        />
+      )}
     </>
   );
 }

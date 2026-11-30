@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, Home, Menu } from 'lucide-react';
+import { Bell, Car, Home, LayoutDashboard, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectUser } from '@/store/auth.slice';
@@ -19,15 +19,21 @@ import { getApiErrorMessage, relativeTime } from '@/lib/utils';
 
 interface DashboardTopbarProps {
   settingsRoute?: string;
+  showAccountLink?: boolean;
+  showStaffLinks?: boolean;
 }
 
-export function DashboardTopbar({ settingsRoute = ROUTES.admin.settings }: DashboardTopbarProps) {
+export function DashboardTopbar({
+  settingsRoute = ROUTES.admin.settings,
+  showAccountLink = false,
+  showStaffLinks = false,
+}: DashboardTopbarProps) {
   const user = useAppSelector(selectUser);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const handleLogout = useLogout();
-  const { isAdmin } = useAuth();
+  const { isAdmin, isStaff } = useAuth();
 
   const { data } = useQuery({
     queryKey: queryKeys.admin.notifications({ limit: 8 }),
@@ -65,6 +71,27 @@ export function DashboardTopbar({ settingsRoute = ROUTES.admin.settings }: Dashb
         <Link to={ROUTES.home} className="rounded p-2 text-muted-foreground hover:bg-muted" title="Go to home">
           <Home className="h-4 w-4" />
         </Link>
+        {showAccountLink && (
+          <Button variant="ghost" size="sm" asChild>
+            <Link to={ROUTES.account.overview}>
+              <LayoutDashboard className="mr-1 h-4 w-4" /> My Dashboard
+            </Link>
+          </Button>
+        )}
+        {showStaffLinks && isStaff && (
+          <>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to={ROUTES.admin.root}>
+                <LayoutDashboard className="mr-1 h-4 w-4" /> Staff Dashboard
+              </Link>
+            </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to={ROUTES.admin.vehicles}>
+                <Car className="mr-1 h-4 w-4" /> Vehicles
+              </Link>
+            </Button>
+          </>
+        )}
       </div>
 
       <div className="flex items-center gap-2">
@@ -136,6 +163,15 @@ export function DashboardTopbar({ settingsRoute = ROUTES.admin.settings }: Dashb
               <p className="text-xs text-muted-foreground">{user?.email}</p>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            {(showAccountLink || showStaffLinks) && (
+              <DropdownMenuItem onClick={() => navigate(ROUTES.account.profile)}>My Profile</DropdownMenuItem>
+            )}
+            {showStaffLinks && isStaff && (
+              <>
+                <DropdownMenuItem onClick={() => navigate(ROUTES.admin.root)}>Staff Dashboard</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate(ROUTES.admin.vehicles)}>Vehicles</DropdownMenuItem>
+              </>
+            )}
             {isAdmin && (
               <DropdownMenuItem onClick={() => navigate(settingsRoute)}>Settings</DropdownMenuItem>
             )}

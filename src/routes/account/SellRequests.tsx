@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { Car, IndianRupee, Phone, Search } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Car, IndianRupee, Phone, Search, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -18,11 +18,14 @@ import {
 } from '@/constants/statusMaps';
 import { cn, formatCurrency, formatDate } from '@/lib/utils';
 import type { SellRequest } from '@/types/sellRequest.types';
+import { RequestContactDialog } from '@/components/auth/RequestContactDialog';
 
 export default function SellRequests() {
+  const qc = useQueryClient();
   const { isAuthenticated } = useAuth();
   const [phone, setPhone] = useState('');
   const [trackPhone, setTrackPhone] = useState('');
+  const [contactTarget, setContactTarget] = useState<SellRequest | null>(null);
 
   const mineQuery = useQuery({
     queryKey: queryKeys.sellRequests.mine({ limit: 20 }),
@@ -83,15 +86,38 @@ export default function SellRequests() {
           />
         ) : (
           <div className="space-y-4">
-            {items.map((r) => <SellRequestCard key={r._id || r.id} request={r} />)}
+            {items.map((r) => (
+              <SellRequestCard
+                key={r._id || r.id}
+                request={r}
+                onUpdateContact={isAuthenticated ? () => setContactTarget(r) : undefined}
+              />
+            ))}
           </div>
+        )}
+
+        {contactTarget && (
+          <RequestContactDialog
+            open
+            onOpenChange={(open) => !open && setContactTarget(null)}
+            kind="sell"
+            requestId={contactTarget._id || contactTarget.id!}
+            currentPhone={contactTarget.phone}
+            onUpdated={() => qc.invalidateQueries({ queryKey: queryKeys.sellRequests.mine({ limit: 20 }) })}
+          />
         )}
       </div>
     </>
   );
 }
 
-function SellRequestCard({ request: r }: { request: SellRequest }) {
+function SellRequestCard({
+  request: r,
+  onUpdateContact,
+}: {
+  request: SellRequest;
+  onUpdateContact?: () => void;
+}) {
   const currentIdx = SELL_REQUEST_STATUS_FLOW.indexOf(r.status);
   const rejected = r.status === 'REJECTED';
   const tone = SELL_REQUEST_STATUS_TONE[r.status];
@@ -108,16 +134,23 @@ function SellRequestCard({ request: r }: { request: SellRequest }) {
               Requested {formatDate(r.createdAt)} · Expected {formatCurrency(r.expectedPrice)}
             </p>
           </div>
-          <span className={cn(
-            'rounded-full border px-2.5 py-0.5 text-xs font-medium',
-            tone === 'success' && 'border-green-200 bg-green-100 text-green-700',
-            tone === 'danger' && 'border-red-200 bg-red-100 text-red-700',
-            tone === 'warning' && 'border-amber-200 bg-amber-100 text-amber-700',
-            tone === 'info' && 'border-blue-200 bg-blue-100 text-blue-700',
-            tone === 'default' && 'bg-muted text-muted-foreground',
-          )}>
-            {SELL_REQUEST_STATUS_LABELS[r.status]}
-          </span>
+          <div className="flex items-center gap-2">
+            {onUpdateContact && (
+              <Button size="sm" variant="ghost" onClick={onUpdateContact}>
+                <Pencil className="mr-1 h-3.5 w-3.5" /> Update number
+              </Button>
+            )}
+            <span className={cn(
+              'rounded-full border px-2.5 py-0.5 text-xs font-medium',
+              tone === 'success' && 'border-green-200 bg-green-100 text-green-700',
+              tone === 'danger' && 'border-red-200 bg-red-100 text-red-700',
+              tone === 'warning' && 'border-amber-200 bg-amber-100 text-amber-700',
+              tone === 'info' && 'border-blue-200 bg-blue-100 text-blue-700',
+              tone === 'default' && 'bg-muted text-muted-foreground',
+            )}>
+              {SELL_REQUEST_STATUS_LABELS[r.status]}
+            </span>
+          </div>
         </div>
 
         {r.status === 'OFFER_MADE' && r.offerPrice != null && (

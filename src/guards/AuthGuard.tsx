@@ -6,7 +6,6 @@ import type { UserRole } from '@/types/auth.types';
 
 /** Landing route for a role — used by guards and post-login redirects. */
 export const roleHome = (role?: UserRole | null): string => {
-  if (role === 'ADMIN' || role === 'EMPLOYEE') return ROUTES.admin.root;
   return ROUTES.account.root;
 };
 

@@ -23,6 +23,9 @@ export const trackSellRequests = async (phone: string, params: PaginationParams 
 export const getSellRequest = async (id: string): Promise<SellRequest> =>
   (await api.get<ApiResponse<SellRequest>>(`/sell-requests/${id}`)).data.data;
 
+export const updateMySellRequestContact = async (id: string, phone: string): Promise<SellRequest> =>
+  (await api.patch<ApiResponse<SellRequest>>(`/sell-requests/mine/${id}/contact`, { phone })).data.data;
+
 export const updateSellRequest = async (id: string, payload: UpdateSellRequestDto): Promise<SellRequest> =>
   (await api.patch<ApiResponse<SellRequest>>(`/sell-requests/${id}`, payload)).data.data;
 
@@ -31,5 +34,5 @@ export const convertSellRequest = async (id: string, payload: ConvertSellRequest
 
 export default {
   createSellRequest, listSellRequests, getMySellRequests, trackSellRequests,
-  getSellRequest, updateSellRequest, convertSellRequest,
+  getSellRequest, updateMySellRequestContact, updateSellRequest, convertSellRequest,
 };

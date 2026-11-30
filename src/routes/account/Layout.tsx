@@ -1,103 +1,99 @@
+import { useEffect } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import {
-  LayoutDashboard, ShoppingBag, Car, Heart, MessagesSquare, UserCog,
+  Building2, LayoutDashboard, ShoppingBag, Car, MessagesSquare, UserCog,
 } from 'lucide-react';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
-import { ScrollToTop } from '@/components/common/ScrollToTop';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useAuth } from '@/hooks/useAuth';
+import { DashboardSidebar, type SidebarNavItem } from '@/components/layout/DashboardSidebar';
+import { DashboardTopbar } from '@/components/layout/DashboardTopbar';
+import { BottomTabBar } from '@/components/layout/BottomTabBar';
 import { PhoneVerificationDialog } from '@/components/auth/PhoneVerificationDialog';
 import { PhoneOnboardingDialog } from '@/components/auth/PhoneOnboardingDialog';
+import { ScrollToTop } from '@/components/common/ScrollToTop';
 import { ROUTES } from '@/constants/routes';
+import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 
-const NAV = [
-  { to: ROUTES.account.overview, label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: ROUTES.account.buyRequests, label: 'My Buy Requests', icon: ShoppingBag },
-  { to: ROUTES.account.sellRequests, label: 'My Sell Requests', icon: Car },
-  { to: ROUTES.account.chats, label: 'Chats', icon: MessagesSquare },
-  { to: ROUTES.account.profile, label: 'Profile', icon: UserCog },
+const mainNavItems: SidebarNavItem[] = [
+  { to: ROUTES.account.overview, icon: LayoutDashboard, label: 'Overview', end: true },
+  { to: ROUTES.account.buyRequests, icon: ShoppingBag, label: 'My Buy Requests' },
+  { to: ROUTES.account.sellRequests, icon: Car, label: 'My Sell Requests' },
+  { to: ROUTES.account.chats, icon: MessagesSquare, label: 'Chats' },
 ];
 
-/** Logged-in user shell: header, account sidebar, routed content. */
+const staffNavItems: SidebarNavItem[] = [
+  { to: ROUTES.admin.root, icon: Building2, label: 'Staff Dashboard' },
+  { to: ROUTES.admin.vehicles, icon: Car, label: 'My Vehicles' },
+];
+
+const bottomNavItems: SidebarNavItem[] = [
+  { to: ROUTES.account.profile, icon: UserCog, label: 'Profile' },
+];
+
+/** Logged-in user shell using the same dashboard layout as the admin area. */
 export function AccountLayout() {
-  const { user } = useAuth();
-  const initials = user?.name
-    ?.split(' ')
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
+  const { isStaff } = useAuth();
+  const visibleMainNav = isStaff
+    ? [mainNavItems[0], ...staffNavItems, ...mainNavItems.slice(1)]
+    : mainNavItems;
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex h-screen min-h-0 overflow-hidden bg-muted/20">
       <ScrollToTop />
-      <Header />
-      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-[16rem_1fr]">
-          <aside className="space-y-4">
-            <div className="flex items-center gap-3 rounded-lg border p-4">
-              <Avatar className="h-11 w-11">
-                {user?.profileImage && <AvatarImage src={user.profileImage} alt={user.name} />}
-                <AvatarFallback className="bg-primary/10 text-sm font-semibold text-primary">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{user?.name}</p>
-                <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
-              </div>
-            </div>
-
-            {/* Desktop nav */}
-            <nav className="hidden flex-col gap-1 lg:flex">
-              {NAV.map(({ to, label, icon: Icon, end }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={end}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
-                      isActive && 'bg-muted text-foreground',
-                    )
-                  }
-                >
-                  <Icon className="h-4 w-4" /> {label}
-                </NavLink>
-              ))}
-            </nav>
-
-            {/* Mobile horizontal nav */}
-            <nav className="flex gap-1 overflow-x-auto pb-1 lg:hidden">
-              {NAV.map(({ to, label, icon: Icon, end }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={end}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium',
-                      isActive ? 'border-primary bg-primary/5 text-primary' : 'text-muted-foreground',
-                    )
-                  }
-                >
-                  <Icon className="h-3.5 w-3.5" /> {label}
-                </NavLink>
-              ))}
-            </nav>
-          </aside>
-
-          <main className="min-w-0">
-            <Outlet />
-          </main>
-        </div>
+      <DashboardSidebar
+        brand="My Dashboard"
+        brandTo={ROUTES.account.overview}
+        mainNavItems={visibleMainNav}
+        bottomNavItems={bottomNavItems}
+      />
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <DashboardTopbar settingsRoute={ROUTES.account.profile} showStaffLinks />
+        <main className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4 pb-20 scrollbar-thin md:p-6 md:pb-6">
+          <AccountTabs />
+          <Outlet />
+        </main>
       </div>
-      <Footer />
+      <BottomTabBar />
       <PhoneVerificationDialog />
       <PhoneOnboardingDialog />
     </div>
+  );
+}
+
+export function AccountTabs() {
+  const { isStaff } = useAuth();
+  const tabs = isStaff
+    ? [mainNavItems[0], ...staffNavItems, ...mainNavItems.slice(1), ...bottomNavItems]
+    : [...mainNavItems, ...bottomNavItems];
+
+  return (
+    <nav className="flex gap-1 overflow-x-auto border-b pb-px scrollbar-thin">
+      {tabs.map(({ to, label, icon: Icon, end }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          className={({ isActive }) =>
+            cn(
+              'flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+              isActive
+                ? 'border-primary text-primary'
+                : 'border-transparent text-muted-foreground hover:text-foreground',
+            )
+          }
+        >
+          <Icon className="h-4 w-4" /> {label}
+        </NavLink>
+      ))}
+    </nav>
   );
 }
 

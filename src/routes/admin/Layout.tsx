@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import {
   LayoutDashboard, Car, ShoppingBag, BadgeIndianRupee, Database, Users,
-  MessagesSquare, Image, Quote, HelpCircle, Search, Mail, Scale, Settings,
+  MessagesSquare, Image, Quote, HelpCircle, Search, Mail, Scale, Settings, UserCog,
 } from 'lucide-react';
 import { DashboardSidebar, type SidebarNavItem } from '@/components/layout/DashboardSidebar';
 import { DashboardTopbar } from '@/components/layout/DashboardTopbar';
@@ -23,6 +23,7 @@ const mainNavItems: SidebarNavItem[] = [
 ];
 
 const bottomNavItems: SidebarNavItem[] = [
+  { to: ROUTES.account.profile, icon: UserCog, label: 'My Profile' },
   { to: ROUTES.admin.banners, icon: Image, label: 'Banners' },
   { to: ROUTES.admin.testimonials, icon: Quote, label: 'Testimonials' },
   { to: ROUTES.admin.faq, icon: HelpCircle, label: 'FAQ' },
@@ -50,7 +51,9 @@ export function AdminLayout() {
   }, []);
 
   const visibleMainNav = isAdmin ? mainNavItems : mainNavItems.slice(0, 2);
-  const visibleBottomNav = isAdmin ? bottomNavItems : [];
+  const visibleBottomNav = isAdmin
+    ? bottomNavItems
+    : bottomNavItems.filter((item) => item.to === ROUTES.account.profile);
 
   return (
     <div className="flex h-screen min-h-0 overflow-hidden bg-muted/20">
@@ -62,7 +65,7 @@ export function AdminLayout() {
         bottomNavItems={visibleBottomNav}
       />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <DashboardTopbar />
+        <DashboardTopbar settingsRoute={ROUTES.admin.settings} showAccountLink />
         <main className="min-h-0 flex-1 overflow-y-auto p-4 pb-20 scrollbar-thin md:p-6 md:pb-6">
           <Outlet />
         </main>

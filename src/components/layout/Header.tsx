@@ -143,20 +143,26 @@ export function Header() {
       action: { kind: "link", to: item.to } as MenuAction,
     })),
     { key: "wishlist", label: "Wishlist", action: { kind: "link", to: ROUTES.wishlist } },
-    ...(isStaff
+    ...(isAuthenticated
       ? [
           {
             key: "dashboard",
-            label: "Dashboard",
-            action: { kind: "link", to: ROUTES.admin.root } as MenuAction,
+            label: isStaff ? "My Dashboard" : "Dashboard",
+            action: { kind: "link", to: ROUTES.account.overview } as MenuAction,
           },
         ]
-      : isAuthenticated
+      : []),
+    ...(isStaff
       ? [
           {
-            key: "account",
-            label: "My account",
-            action: { kind: "link", to: ROUTES.account.overview } as MenuAction,
+            key: "staff-dashboard",
+            label: "Staff Dashboard",
+            action: { kind: "link", to: ROUTES.admin.root } as MenuAction,
+          },
+          {
+            key: "staff-vehicles",
+            label: "Vehicles",
+            action: { kind: "link", to: ROUTES.admin.vehicles } as MenuAction,
           },
         ]
       : []),
@@ -388,13 +394,35 @@ export function Header() {
                   <ul className="m-0 flex list-none flex-col gap-1 p-0">
                     <li className="m-0 list-none p-0">
                       <NavLink
-                        to={isStaff ? ROUTES.admin.root : ROUTES.account.overview}
+                        to={ROUTES.account.overview}
                         onClick={closeMenu}
                         className="relative py-1.5 pl-1 text-xs font-semibold tracking-widest text-white/60 transition-colors duration-300 hover:text-primary">
                         <LayoutDashboard className="mr-2 inline-block h-3 w-3" />
-                        {isStaff ? "Dashboard" : "My account"}
+                        {isStaff ? "My Dashboard" : "Dashboard"}
                       </NavLink>
                     </li>
+                    {isStaff && (
+                      <>
+                        <li className="m-0 list-none p-0">
+                          <NavLink
+                            to={ROUTES.admin.root}
+                            onClick={closeMenu}
+                            className="relative py-1.5 pl-1 text-xs font-semibold tracking-widest text-white/60 transition-colors duration-300 hover:text-primary">
+                            <LayoutDashboard className="mr-2 inline-block h-3 w-3" />
+                            Staff Dashboard
+                          </NavLink>
+                        </li>
+                        <li className="m-0 list-none p-0">
+                          <NavLink
+                            to={ROUTES.admin.vehicles}
+                            onClick={closeMenu}
+                            className="relative py-1.5 pl-1 text-xs font-semibold tracking-widest text-white/60 transition-colors duration-300 hover:text-primary">
+                            <Car className="mr-2 inline-block h-3 w-3" />
+                            Vehicles
+                          </NavLink>
+                        </li>
+                      </>
+                    )}
                     <li className="m-0 list-none p-0">
                       <button
                         type="button"

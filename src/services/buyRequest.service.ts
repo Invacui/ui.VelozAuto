@@ -14,7 +14,17 @@ export const getMyBuyRequests = async (params: PaginationParams = {}): Promise<P
 export const getBuyRequest = async (id: string): Promise<BuyRequest> =>
   (await api.get<ApiResponse<BuyRequest>>(`/buy-requests/${id}`)).data.data;
 
+export const updateMyBuyRequestContact = async (id: string, phone: string): Promise<BuyRequest> =>
+  (await api.patch<ApiResponse<BuyRequest>>(`/buy-requests/mine/${id}/contact`, { phone })).data.data;
+
 export const updateBuyRequest = async (id: string, payload: UpdateBuyRequestDto): Promise<BuyRequest> =>
   (await api.patch<ApiResponse<BuyRequest>>(`/buy-requests/${id}`, payload)).data.data;
 
-export default { createBuyRequest, listBuyRequests, getMyBuyRequests, getBuyRequest, updateBuyRequest };
+export default {
+  createBuyRequest,
+  listBuyRequests,
+  getMyBuyRequests,
+  getBuyRequest,
+  updateMyBuyRequestContact,
+  updateBuyRequest,
+};

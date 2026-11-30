@@ -36,9 +36,15 @@ function resolveImage(src?: string): string {
 
 /** Resolve the canonical URL. */
 function resolveUrl(explicit?: string): string {
-  if (explicit) return explicit;
-  if (typeof window !== 'undefined') return window.location.href;
-  return SITE_URL;
+  const base = SITE_URL || (typeof window !== 'undefined' ? window.location.origin : '');
+  if (explicit) {
+    if (/^https?:\/\//.test(explicit)) return explicit;
+    return `${base}${explicit.startsWith('/') ? '' : '/'}${explicit}`;
+  }
+  if (typeof window !== 'undefined') {
+    return `${base}${window.location.pathname.replace(/\/+$/, '') || '/'}`;
+  }
+  return base;
 }
 
 /** Truncate a string to `max` characters, breaking at the last space. */

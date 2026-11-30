@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SEO } from '@/components/common/SEO';
 import { updateMe, changePassword, uploadProfileImage } from '@/services/auth.service';
@@ -84,6 +85,13 @@ export default function Profile() {
       <div className="space-y-6">
         <h1 className="text-xl font-bold">Profile</h1>
 
+        <Tabs defaultValue="details">
+          <TabsList>
+            <TabsTrigger value="details">Personal details</TabsTrigger>
+            <TabsTrigger value="password">Change password</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="details">
         <Card>
           <CardHeader><CardTitle>Personal details</CardTitle></CardHeader>
           <CardContent className="space-y-6">
@@ -141,7 +149,9 @@ export default function Profile() {
             </form>
           </CardContent>
         </Card>
+          </TabsContent>
 
+          <TabsContent value="password">
         <Card>
           <CardHeader><CardTitle>Change password</CardTitle></CardHeader>
           <CardContent>
@@ -167,6 +177,8 @@ export default function Profile() {
             </form>
           </CardContent>
         </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </>
   );
