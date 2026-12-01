@@ -84,7 +84,7 @@ export default function About() {
         </div>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="lg" className="h-10"><Link to={ROUTES.vehicles}><Car className="mr-1 h-4 w-4" /> Browse vehicles</Link></Button>
-          <Button asChild variant="outline" size="lg" className="h-10"><Link to={ROUTES.sell}><Users className="mr-1 h-4 w-4" /> Sell your vehicle <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
+          <Button asChild variant="outline" size="lg" className="h-10"><Link to={ROUTES.sell}><Users className="mr-1 h-4 w-4" /> Sell Vehicle <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
         </div>
       </section>
     </>

@@ -34,7 +34,7 @@ import logoImage from "@/assets/logo.png";
 
 const NAV = [
   { to: ROUTES.vehicles, label: "Buy" },
-  { to: ROUTES.sell, label: "Sell" },
+  { to: ROUTES.sell, label: "Sell Vehicle" },
   { to: ROUTES.emiCalculator, label: "EMI Calculator" },
   { to: ROUTES.compare, label: "Compare" },
   { to: ROUTES.about, label: "About" },

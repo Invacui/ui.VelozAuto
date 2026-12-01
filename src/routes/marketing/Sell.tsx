@@ -153,9 +153,8 @@ export default function Sell() {
   return (
     <>
       <SEO
-        title="Sell your vehicle"
+        title="Sell Vehicle"
         description="Get a transparent valuation for your car, bike, commercial vehicle or caravan. Tell us a little about what you're driving — usually within 48 hours."
-        noindex
       />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
@@ -166,7 +165,7 @@ export default function Sell() {
               Ready for your next move?
             </p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-              Turn your current vehicle into momentum.
+              Sell Vehicle
             </h1>
             <p className="mt-4 text-muted-foreground">
               Tell us a little about what you're driving. We'll give you a transparent valuation and a

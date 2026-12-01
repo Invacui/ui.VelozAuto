@@ -21,7 +21,7 @@ const linkGroups = [
   {
     title: 'Sell',
     links: [
-      { label: 'Sell your vehicle', to: ROUTES.sell },
+      { label: 'Sell Vehicle', to: ROUTES.sell },
       { label: 'EMI calculator', to: ROUTES.emiCalculator },
       { label: 'Compare vehicles', to: ROUTES.compare },
       { label: 'Wishlist', to: ROUTES.wishlist },

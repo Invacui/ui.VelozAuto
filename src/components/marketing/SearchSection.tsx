@@ -43,7 +43,7 @@ export function SearchSection() {
                 className="border-slate-300/70 bg-white/70 px-5 text-slate-800 hover:bg-white"
               >
                 <Link to={ROUTES.sell}>
-                  Sell your vehicle
+                  Sell Vehicle
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>

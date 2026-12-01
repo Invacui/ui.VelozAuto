@@ -16,7 +16,7 @@ export function SellCta() {
           subtitle="Book a free doorstep inspection, receive a fair market offer and get paid quickly. No listing fees, no obligations."
         />
         <Button size="lg" className="h-11 shrink-0" asChild>
-          <Link to={ROUTES.sell}>Sell your vehicle <ArrowRight className="ml-1 h-4 w-4" /></Link>
+          <Link to={ROUTES.sell}>Sell Vehicle <ArrowRight className="ml-1 h-4 w-4" /></Link>
         </Button>
       </div>
     </section>
