@@ -27,7 +27,7 @@ import { cn, getApiErrorMessage } from "@/lib/utils";
 // Adjust these three helpers if your Vehicle type uses different keys.
 type Loose = Record<string, any>;
 
-const vehicleImage = (v: unknown): string | undefined => {
+  const vehicleImage = (v: unknown): string | undefined => {
   const o = v as Loose;
   const first = o.images?.[0];
   return (typeof first === "string" ? first : first?.url) ?? o.image ?? o.thumbnail ?? o.coverImage;
@@ -41,6 +41,11 @@ const vehicleTitle = (v: unknown): string => {
 const vehiclePrice = (v: unknown): string | undefined => {
   const p = (v as Loose).price;
   return p ? `₹${Number(p).toLocaleString("en-IN")}` : undefined;
+};
+
+const vehicleHref = (v: unknown): string => {
+  const o = v as Loose;
+  return o.slug ? ROUTES.vehicleDetail(String(o.slug)) : ROUTES.vehicles;
 };
 
 const BUDGETS = [
@@ -273,7 +278,7 @@ function BannerCarousel({ vehicles, isLoading }: { vehicles: unknown[]; isLoadin
                 <h3 className="line-clamp-2 text-xl font-bold leading-tight sm:text-3xl">{vehicleTitle(v)}</h3>
                 {price && <p className="text-sm text-blue-100 sm:text-base">Starting at {price}</p>}
                 <Button asChild className="mt-3 w-fit rounded-full bg-white text-slate-900 hover:bg-white/90">
-                  <Link to={`${ROUTES.vehicles}/${o.id}`}>View details</Link>
+                  <Link to={vehicleHref(v)}>View details</Link>
                 </Button>
               </div>
             </article>
@@ -309,7 +314,7 @@ function CompactVehicleCard({ vehicle, liked, onToggle }: { vehicle: unknown; li
 
   return (
     <div className="relative w-[160px] shrink-0 snap-start rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm sm:w-[190px]">
-      <Link to={`${ROUTES.vehicles}/${o.id}`} className="group block">
+      <Link to={vehicleHref(vehicle)} className="group block">
         <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-100">
           {img ? (
             <img

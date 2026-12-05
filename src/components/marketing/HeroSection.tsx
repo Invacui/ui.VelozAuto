@@ -160,8 +160,8 @@ export function HeroSection() {
           </div>
 
           {/* Mobile-only glass search card floating over the car */}
-          <div className="pointer-events-none max-w-[75vw]   mx-auto  absolute inset-x-0 bottom-32 z-40  lg:hidden">
-            <div className="pointer-events-auto mx-auto w-full max-w-md px-1">
+          <div className="pointer-events-none absolute inset-x-0 bottom-32 z-40 px-4 lg:hidden">
+            <div className="pointer-events-auto mx-auto w-full max-w-md">
               <SearchBox glass />
             </div>
           </div>

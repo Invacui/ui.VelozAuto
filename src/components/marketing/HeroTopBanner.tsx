@@ -144,9 +144,9 @@ const HERO_TOP_PROMOS: HeroTopBannerPromo[] = [
 /** Horizontally scrollable mobile hero promo carousel. */
 export function HeroTopBanners() {
   return (
-    <section aria-label="Launched vehicles" className="relative md:hidden">
-      <div className="mx-auto w-[90vw] max-w-[90vw] rounded-3xl overflow-hidden">
-        <div className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth">
+    <section aria-label="Launched vehicles" className="relative px-4 md:hidden">
+      <div className="mx-auto w-full max-w-md overflow-hidden rounded-3xl">
+        <div className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth">
           {HERO_TOP_PROMOS.map((promo) => (
             <div key={promo.category} className="w-full shrink-0 snap-start">
               <HeroTopBanner {...promo} />

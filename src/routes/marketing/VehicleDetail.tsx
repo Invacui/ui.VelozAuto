@@ -5,6 +5,8 @@ import {
   Heart, Share2, MapPin, Fuel, Cog, User, ShieldCheck, GitCompare,
   Phone, MessageSquare, CheckCircle2, Info, Star,
 } from 'lucide-react';
+import { useAppSelector } from '@/store/hooks';
+import { selectCompare } from '@/store/compare.slice';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -34,6 +36,7 @@ export default function VehicleDetail() {
   const { isAuthenticated } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const compareItems = useAppSelector(selectCompare);
   const [buyOpen, setBuyOpen] = useState(false);
   const [requestType, setRequestType] = useState<BuyRequestType>('ENQUIRY');
 
@@ -221,7 +224,7 @@ export default function VehicleDetail() {
 
         <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_22rem]">
           {/* Left column */}
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <VehicleGallery images={v.images ?? []} title={title} />
 
             <div className="flex flex-wrap items-center gap-2">
@@ -387,13 +390,16 @@ export default function VehicleDetail() {
         )}
       </div>
 
-      <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 md:hidden">
-        <Button asChild className="h-12 rounded-full bg-primary px-6 shadow-[0_20px_50px_-20px_rgba(2,6,23,0.45)">
-          <Link to={ROUTES.compare}>
-            <GitCompare className="mr-1 h-4 w-4" /> Compare
-          </Link>
-        </Button>
-      </div>
+      {compareItems.length > 0 && (
+        <div className="fixed bottom-10 left-1/2 z-50 -translate-x-1/2 md:hidden">
+          <Button asChild className="h-12 rounded-full bg-primary px-6 shadow-lg shadow-black/20 ring-1 ring-white/30">
+            <Link to={ROUTES.compare}>
+              <GitCompare className="mr-1 h-4 w-4" /> Compare
+              <span className="ml-1 rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] leading-none">{compareItems.length}</span>
+            </Link>
+          </Button>
+        </div>
+      )}
 
       <BuyRequestModal open={buyOpen} onOpenChange={setBuyOpen} vehicle={v} requestType={requestType} />
     </>
