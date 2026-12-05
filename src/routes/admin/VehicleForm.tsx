@@ -229,11 +229,17 @@ export default function VehicleForm() {
 
   const { mutateAsync: save, isPending } = useMutation({
     mutationFn: async (values: FormValues) => {
-      const payload: Partial<Vehicle> = {
+      const payload: any = {
         ...(values as any),
         features: values.features ? values.features.split(',').map((s) => s.trim()).filter(Boolean) : [],
         highlights: values.highlights ? values.highlights.split(',').map((s) => s.trim()).filter(Boolean) : [],
       };
+      if (payload.isRateOnRequest) { delete payload.price; delete payload.priceMax; }
+      if (!payload.subCategory) delete payload.subCategory;
+      if (!payload.axleConfiguration) delete payload.axleConfiguration;
+      if (payload.category !== 'COMMERCIAL') delete payload.subCategory;
+      if (payload.price === undefined || payload.price === '') delete payload.price;
+      if (payload.priceMax === undefined || payload.priceMax === '') delete payload.priceMax;
       const vehicle = isEdit ? await updateVehicle(id!, payload) : await createVehicle(payload);
 
       // Delete existing photos the user removed (only real backend image ids).
