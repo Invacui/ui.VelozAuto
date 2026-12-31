@@ -1,5 +1,6 @@
    import { lazy, Suspense } from 'react';
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Outlet } from 'react-router-dom';
+import { PhoneVerificationProvider } from '@/components/auth/PhoneVerificationDialog';
 import { MarketingLayout } from '@/routes/marketing/Layout';
 import Home from '@/routes/marketing/Home';
 import { AdminGuard, AuthGuard, StaffGuard } from '@/guards/AuthGuard';
@@ -17,6 +18,7 @@ const Compare = lazy(() => import('@/routes/marketing/Compare'));
 const Wishlist = lazy(() => import('@/routes/marketing/Wishlist'));
 const Sell = lazy(() => import('@/routes/marketing/Sell'));
 const EmiCalculator = lazy(() => import('@/routes/marketing/EmiCalculator'));
+const VehicleLookup = lazy(() => import('@/routes/marketing/VehicleLookup'));
 const About = lazy(() => import('@/routes/marketing/About'));
 const Contact = lazy(() => import('@/routes/marketing/Contact'));
 const Faq = lazy(() => import('@/routes/marketing/Faq'));
@@ -70,6 +72,13 @@ const Test =  lazy(()=> import('@/Test'))
 
 export const router = createBrowserRouter([
   {
+    element: (
+      <PhoneVerificationProvider>
+        <Outlet />
+      </PhoneVerificationProvider>
+    ),
+    children: [
+  {
     path: ROUTES.home,
     element: <MarketingLayout />,
     errorElement: withSuspense(<ErrorPage />),
@@ -82,6 +91,7 @@ export const router = createBrowserRouter([
       { path: 'wishlist', element: withSuspense(<Wishlist />) },
       { path: 'sell', element: withSuspense(<Sell />) },
       { path: 'emi-calculator', element: withSuspense(<EmiCalculator />) },
+      { path: 'vehicle-lookup', element: withSuspense(<VehicleLookup />) },
       { path: 'about', element: withSuspense(<About />) },
       { path: 'contact', element: withSuspense(<Contact />) },
       { path: 'faq', element: withSuspense(<Faq />) },
@@ -139,7 +149,9 @@ export const router = createBrowserRouter([
     path: '*',
     element: <MarketingLayout />,
     errorElement: withSuspense(<ErrorPage />),
-    children: [{ path: '*', element: withSuspense(<NotFound />) }],
+    children: [      { path: '*', element: withSuspense(<NotFound />) }],
+  },
+    ],
   },
 ]);
 

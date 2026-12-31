@@ -42,6 +42,7 @@ export interface SendPhoneOtpResult {
 
 export interface UpdateProfileDto {
   name?: string;
+  email?: string;
   phone?: string;
   profileImage?: string;
 }

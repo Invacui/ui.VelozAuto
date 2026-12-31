@@ -9,11 +9,6 @@ import { SmoothScroll } from '@/components/common/SmoothScroll';
 const ChatWidget = lazy(() =>
   import('@/components/chat/ChatWidget').then((m) => ({ default: m.ChatWidget })),
 );
-const PhoneVerificationDialog = lazy(() =>
-  import('@/components/auth/PhoneVerificationDialog').then((m) => ({
-    default: m.PhoneVerificationDialog,
-  })),
-);
 const PhoneOnboardingDialog = lazy(() =>
   import('@/components/auth/PhoneOnboardingDialog').then((m) => ({
     default: m.PhoneOnboardingDialog,
@@ -42,7 +37,6 @@ function DeferredWidgets() {
   return (
     <Suspense fallback={null}>
       <ChatWidget />
-      <PhoneVerificationDialog />
       <PhoneOnboardingDialog />
     </Suspense>
   );

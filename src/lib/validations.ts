@@ -18,7 +18,7 @@ export const registrationNumberSchema = z
   .trim()
   .toUpperCase()
   .regex(
-    /^([A-Z]{2}\d{1,2}[A-Z]{0,2}\d{4}|\d{2}BH\d{4}[A-Z]{1,2})$/,
+    /^([A-Z]{2}\d{1,2}[A-Z]{0,3}\d{4}|\d{2}BH\d{4}[A-Z]{1,2})$/,
     'Enter a valid registration number (e.g. MH12AB1234 or 22BH1234AA)',
   );
 

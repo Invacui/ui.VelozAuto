@@ -12,7 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SEO } from '@/components/common/SEO';
-import { updateMe, changePassword, uploadProfileImage } from '@/services/auth.service';
+import { updateMe, changePassword, uploadProfileImage, resendVerification } from '@/services/auth.service';
+import { usePhoneVerification } from '@/components/auth/PhoneVerificationDialog';
 import { useAppDispatch } from '@/store/hooks';
 import { updateUser } from '@/store/auth.slice';
 import { useAuth } from '@/hooks/useAuth';
@@ -22,6 +23,7 @@ import { getApiErrorMessage } from '@/lib/utils';
 const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name is required'),
   phone: phoneSchema.optional().or(z.literal('')),
+  email: z.string().trim().email('Enter a valid email address'),
 });
 
 const passwordFormSchema = z
@@ -41,23 +43,93 @@ type PasswordForm = z.infer<typeof passwordFormSchema>;
 export default function Profile() {
   const { user } = useAuth();
   const dispatch = useAppDispatch();
+  const { openVerification } = usePhoneVerification();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [phoneActionError, setPhoneActionError] = useState<string | null>(null);
+  const [emailActionError, setEmailActionError] = useState<string | null>(null);
 
   const initials = user?.name?.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
-  const { register, handleSubmit, formState: { errors } } = useForm<ProfileForm>({
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { name: user?.name ?? '', phone: user?.phone ?? '' },
+    defaultValues: { name: user?.name ?? '', phone: user?.phone ?? '', email: user?.email ?? '' },
   });
+  const enteredPhone = watch('phone')?.trim() ?? '';
+  const enteredEmail = watch('email')?.trim() ?? '';
+  const phoneChanged = Boolean(enteredPhone && enteredPhone !== (user?.phone ?? ''));
+  const emailChanged = Boolean(enteredEmail && enteredEmail.toLowerCase() !== (user?.email ?? '').toLowerCase());
 
   const pwForm = useForm<PasswordForm>({ resolver: zodResolver(passwordFormSchema) });
 
   const { mutate: saveProfile, isPending: savingProfile } = useMutation({
-    mutationFn: (d: ProfileForm) => updateMe({ name: d.name, phone: d.phone || undefined }),
+    mutationFn: (d: ProfileForm) => updateMe({ name: d.name }),
     onSuccess: (u) => { dispatch(updateUser(u)); toast.success('Profile updated'); },
     onError: (err) => toast.error(getApiErrorMessage(err, 'Could not update your profile')),
   });
+
+  const { mutate: changeNumber, isPending: changingNumber } = useMutation({
+    mutationFn: (value: string) => updateMe({ phone: value }),
+    onSuccess: (updated) => {
+      dispatch(updateUser(updated));
+      toast.success('Mobile number updated. Verify it with the OTP sent to your new number.');
+      openVerification({ phone: updated.phone || enteredPhone, send: true });
+    },
+    onError: (err) => {
+      const message = getApiErrorMessage(err, 'Could not change your mobile number');
+      setPhoneActionError(message);
+      toast.error(message);
+    },
+  });
+
+  const { mutate: changeEmail, isPending: changingEmail } = useMutation({
+    mutationFn: (value: string) => updateMe({ email: value }),
+    onSuccess: (updated) => {
+      dispatch(updateUser(updated));
+      toast.success('Email updated. We sent a verification link to your new email address.');
+    },
+    onError: (err) => {
+      const message = getApiErrorMessage(err, 'Could not change your email address');
+      setEmailActionError(message);
+      toast.error(message);
+    },
+  });
+
+  const { mutate: sendEmailVerification, isPending: sendingEmailVerification } = useMutation({
+    mutationFn: resendVerification,
+    onSuccess: () => toast.success('Verification email sent. Check your inbox.'),
+    onError: (err) => toast.error(getApiErrorMessage(err, 'Could not send the verification email')),
+  });
+
+  const handleSendOtp = () => {
+    setPhoneActionError(null);
+    const parsed = phoneSchema.safeParse(user?.phone || enteredPhone);
+    if (!parsed.success) {
+      setPhoneActionError(parsed.error.issues[0]?.message ?? 'Enter a valid mobile number');
+      return;
+    }
+    openVerification({ phone: parsed.data, send: true });
+  };
+
+  const handleChangeNumber = () => {
+    setPhoneActionError(null);
+    const parsed = phoneSchema.safeParse(enteredPhone);
+    if (!parsed.success) {
+      setPhoneActionError(parsed.error.issues[0]?.message ?? 'Enter a valid mobile number');
+      return;
+    }
+    changeNumber(parsed.data);
+  };
+
+  const handleChangeEmail = () => {
+    setEmailActionError(null);
+    const parsed = z.string().trim().email('Enter a valid email address').safeParse(enteredEmail);
+    if (!parsed.success) {
+      setEmailActionError(parsed.error.issues[0]?.message ?? 'Enter a valid email address');
+      return;
+    }
+    changeEmail(parsed.data);
+  };
 
   const { mutate: savePassword, isPending: savingPassword, reset: resetPw } = useMutation({
     mutationFn: (d: PasswordForm) => changePassword({ currentPassword: d.currentPassword, newPassword: d.newPassword }),
@@ -138,10 +210,69 @@ export default function Profile() {
                 <Label>Mobile number</Label>
                 <Input inputMode="numeric" {...register('phone')} />
                 {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
+                {phoneActionError && <p className="mt-1 text-xs text-destructive">{phoneActionError}</p>}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <p className="text-xs text-muted-foreground">
+                    {user?.phoneVerified ? 'Phone number verified.' : 'Phone number not verified.'}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    {phoneChanged ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleChangeNumber}
+                        disabled={changingNumber || !phoneSchema.safeParse(enteredPhone).success}
+                      >
+                        {changingNumber ? <><Loader2 className="h-4 w-4 animate-spin" /> Changing...</> : 'Change number'}
+                      </Button>
+                    ) : !user?.phoneVerified && Boolean(user?.phone) ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleSendOtp}
+                        disabled={changingNumber}
+                      >
+                        Send OTP
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
               </div>
               <div className="space-y-1.5">
                 <Label>Email</Label>
-                <Input value={user?.email || ''} disabled />
+                <Input type="email" inputMode="email" {...register('email')} />
+                {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                {emailActionError && <p className="mt-1 text-xs text-destructive">{emailActionError}</p>}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <p className="text-xs text-muted-foreground">
+                    {user?.emailVerified ? 'Email address verified.' : 'Email address not verified.'}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    {emailChanged ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleChangeEmail}
+                        disabled={changingEmail || !z.string().trim().email().safeParse(enteredEmail).success}
+                      >
+                        {changingEmail ? <><Loader2 className="h-4 w-4 animate-spin" /> Changing...</> : 'Change email'}
+                      </Button>
+                    ) : !user?.emailVerified && Boolean(user?.email) ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => sendEmailVerification()}
+                        disabled={sendingEmailVerification}
+                      >
+                        {sendingEmailVerification ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending...</> : 'Send verification email'}
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
               </div>
               <Button type="submit" disabled={savingProfile}>
                 {savingProfile ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : 'Save changes'}

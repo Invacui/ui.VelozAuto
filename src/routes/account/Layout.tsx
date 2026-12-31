@@ -6,7 +6,6 @@ import {
 import { DashboardSidebar, type SidebarNavItem } from '@/components/layout/DashboardSidebar';
 import { DashboardTopbar } from '@/components/layout/DashboardTopbar';
 import { BottomTabBar } from '@/components/layout/BottomTabBar';
-import { PhoneVerificationDialog } from '@/components/auth/PhoneVerificationDialog';
 import { PhoneOnboardingDialog } from '@/components/auth/PhoneOnboardingDialog';
 import { ScrollToTop } from '@/components/common/ScrollToTop';
 import { ROUTES } from '@/constants/routes';
@@ -62,7 +61,6 @@ export function AccountLayout() {
         </main>
       </div>
       <BottomTabBar />
-      <PhoneVerificationDialog />
       <PhoneOnboardingDialog />
     </div>
   );

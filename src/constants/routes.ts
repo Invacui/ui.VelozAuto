@@ -6,6 +6,7 @@ export const ROUTES = {
   wishlist: '/wishlist',
   sell: '/sell',
   emiCalculator: '/emi-calculator',
+  vehicleLookup: '/vehicle-lookup',
   about: '/about',
   contact: '/contact',
   faq: '/faq',

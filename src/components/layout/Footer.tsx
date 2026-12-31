@@ -24,6 +24,7 @@ const linkGroups = [
       { label: 'Sell Vehicle', to: ROUTES.sell },
       { label: 'EMI calculator', to: ROUTES.emiCalculator },
       { label: 'Compare vehicles', to: ROUTES.compare },
+      { label: 'Vehicle RC lookup', to: ROUTES.vehicleLookup },
       { label: 'Wishlist', to: ROUTES.wishlist },
     ],
   },

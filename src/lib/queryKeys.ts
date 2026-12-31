@@ -28,6 +28,10 @@ export const queryKeys = {
   wishlist: {
     list: (params?: PaginationParams) => ['wishlist', 'list', params] as const,
   },
+  vehicleLookup: {
+    byNumber: (registrationNumber: string) =>
+      ['vehicleLookup', 'number', registrationNumber.toUpperCase()] as const,
+  },
   master: {
     brands: (params?: any) => ['master', 'brands', params] as const,
     models: (params?: any) => ['master', 'models', params] as const,
