@@ -21,6 +21,9 @@ export const getSimilar = async (id: string): Promise<VehicleCard[]> =>
   (await api.get<ApiResponse<VehicleCard[]>>(`/vehicles/${id}/similar`)).data.data;
 
 // ---- admin / employee ----
+export const listMyVehicles = async (params: Record<string, unknown>): Promise<PaginatedResponse<VehicleCard>> =>
+  (await api.get<PaginatedResponse<VehicleCard>>('/vehicles/mine', { params })).data;
+
 export const listAllVehicles = async (params: any = {}): Promise<PaginatedResponse<VehicleCard>> =>
   (await api.get<PaginatedResponse<VehicleCard>>('/vehicles/admin/all', { params })).data;
 

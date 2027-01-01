@@ -61,6 +61,9 @@ export const changePassword = async (payload: ChangePasswordDto): Promise<void> 
   await api.patch('/auth/me/password', payload);
 };
 
+export const setSellerMode = async (): Promise<User> =>
+  (await api.patch<ApiResponse<User>>('/users/me/seller-mode', { enabled: true })).data.data;
+
 export const uploadProfileImage = async (file: File): Promise<User> => {
   const form = new FormData();
   form.append('photo', file);
@@ -70,5 +73,5 @@ export const uploadProfileImage = async (file: File): Promise<User> => {
 export default {
   register, login, googleLogin, sendPhoneOtp, verifyPhoneOtp, refresh, logout,
   forgotPassword, resetPassword, verifyEmail, resendVerification, getMe, updateMe,
-  changePassword, uploadProfileImage,
+  changePassword, uploadProfileImage, setSellerMode,
 };

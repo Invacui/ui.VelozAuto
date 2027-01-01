@@ -35,6 +35,35 @@ const assigneeName = (a: SellRequest['assignedTo']): string =>
 const brandLabel = (b: SellRequest['brand']): string =>
   b ? (typeof b === 'object' ? b.name : '') : '';
 
+function VehicleSummary({ request }: { request: SellRequest }) {
+  const name = [brandLabel(request.brand) || request.brandName, request.model, request.variant].filter(Boolean).join(' ');
+  const registration = [request.registrationCity, request.registrationState].filter(Boolean).join(', ');
+  // Older short-form requests contain schema defaults for these three unasked questions.
+  const legacyDefaults = request.loanStatus === 'NO_LOAN' && request.accidentHistory === 'NONE' &&
+    request.tyreCondition === 'GOOD' && !request.category && !request.fuelType && !registration && !request.insuranceType;
+  const fields = [
+    ['Condition', request.condition], ['Category', request.category], ['Usage', request.usageType],
+    ['Fuel', request.fuelType], ['Transmission', request.transmission], ['Registration', registration],
+    ['Insurance', request.insuranceType], ['Loan', !legacyDefaults && request.loanStatus],
+    ['Accident history', !legacyDefaults && request.accidentHistory], ['Tyres', !legacyDefaults && request.tyreCondition],
+  ] as const;
+
+  return (
+    <div className="rounded-lg border p-3">
+      <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Vehicle</p>
+      <p className="text-sm font-semibold">{name || 'Vehicle not specified'}</p>
+      <dl className="mt-2 space-y-1 text-sm">
+        {fields.map(([label, value]) => value && (
+          <div key={label} className="flex flex-wrap justify-between gap-x-3">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="font-medium">{label === 'Registration' ? value : titleCase(value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export default function AdminSellRequests() {
   const qc = useQueryClient();
   const [q, setQ] = useState('');
@@ -155,11 +184,11 @@ export default function AdminSellRequests() {
       render: (r) => (
         <div>
           <p className="text-sm">{[brandLabel(r.brand) || r.brandName, r.model].filter(Boolean).join(' ')}</p>
-          <p className="text-xs text-muted-foreground">{titleCase(r.category)}</p>
+          <p className="text-xs text-muted-foreground">{r.category ? titleCase(r.category) : ''}</p>
         </div>
       ),
     },
-    { key: 'expected', header: 'Expected', render: (r) => <span className="font-medium">{formatCurrency(r.expectedPrice)}</span> },
+    { key: 'expected', header: 'Expected', render: (r) => <span className="font-medium">{r.expectedPrice != null ? formatCurrency(r.expectedPrice) : 'Not specified'}</span> },
     {
       key: 'status',
       header: 'Status',
@@ -215,11 +244,11 @@ export default function AdminSellRequests() {
       </div>
 
       <Dialog open={!!active} onOpenChange={(o) => !o && setActive(null)}>
-        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+        <DialogContent className="max-h-[92dvh] sm:max-w-3xl sm:p-6">
           {active && !created && (
             <>
               <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
+                <DialogTitle className="flex flex-wrap items-center gap-2">
                   Sell request
                   <StatusBadge label={SELL_REQUEST_STATUS_LABELS[active.status]} tone={SELL_REQUEST_STATUS_TONE[active.status]} />
                 </DialogTitle>
@@ -229,25 +258,10 @@ export default function AdminSellRequests() {
               {!showConvert ? (
                 <>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-lg border p-3">
-                      <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Vehicle</p>
-                      <p className="text-sm font-medium">{[brandLabel(active.brand) || active.brandName, active.model, active.variant].filter(Boolean).join(' ')}</p>
-                      <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-                        <span>{titleCase(active.category)}</span>
-                        <span>{titleCase(active.usageType)}</span>
-                        <span>{titleCase(active.fuelType)}</span>
-                        <span>{titleCase(active.transmission)}</span>
-                        <span>{titleCase(active.registrationState)}</span>
-                        <span>{active.registrationCity || active.registrationState || '�?"'}</span>
-                        <span>Insurance: {titleCase(active.insuranceType)}</span>
-                        <span>Loan: {titleCase(active.loanStatus)}</span>
-                        <span>Accident: {titleCase(active.accidentHistory)}</span>
-                        <span>Tyres: {titleCase(active.tyreCondition)}</span>
-                        <span>Condition: {titleCase(active.condition)}</span>
-                      </div>
-                    </div>
+                    <VehicleSummary request={active} />
                     <div className="rounded-lg border p-3">
                       <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Seller</p>
+                      <p className="mb-1 text-sm font-semibold">{active.name}</p>
                       <p className="flex items-center gap-2 text-sm"><Phone className="size-3.5 text-muted-foreground" /> {active.phone}</p>
                       {active.email && <p className="flex items-center gap-2 text-sm"><Mail className="size-3.5 text-muted-foreground" /> {active.email}</p>}
                       {(active.city || active.pincode) && (
@@ -255,7 +269,7 @@ export default function AdminSellRequests() {
                           {[active.city, active.pincode].filter(Boolean).join(' · ')}
                         </p>
                       )}
-                      <p className="mt-1 text-sm font-medium">Expected: {formatCurrency(active.expectedPrice)}</p>
+                      {active.expectedPrice != null && <p className="mt-1 text-sm font-medium">Expected: {formatCurrency(active.expectedPrice)}</p>}
                       {active.sellerType && <p className="text-xs text-muted-foreground">Seller type: {titleCase(active.sellerType)}</p>}
                     </div>
                   </div>
@@ -282,7 +296,7 @@ export default function AdminSellRequests() {
                     <div className="space-y-1.5">
                       <Label className="text-xs">Status</Label>
                       <Select value={newStatus} onValueChange={(v) => setNewStatus(v as any)}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="__none__">Keep current</SelectItem>
                           {(Object.keys(SELL_REQUEST_STATUS_LABELS) as SellRequestStatus[]).map((s) => <SelectItem key={s} value={s}>{SELL_REQUEST_STATUS_LABELS[s]}</SelectItem>)}
@@ -300,7 +314,7 @@ export default function AdminSellRequests() {
                     <div className="space-y-1.5">
                       <Label className="text-xs">Inspector</Label>
                       <Select value={inspector} onValueChange={setInspector}>
-                        <SelectTrigger><SelectValue placeholder="Unassigned" /></SelectTrigger>
+                        <SelectTrigger className="w-full"><SelectValue placeholder="Unassigned" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="__none__">Keep current</SelectItem>
                           <SelectItem value="__unassign__">Unassign</SelectItem>
@@ -311,7 +325,7 @@ export default function AdminSellRequests() {
                     <div className="space-y-1.5">
                       <Label className="text-xs">Assign to</Label>
                       <Select value={assignTo} onValueChange={setAssignTo}>
-                        <SelectTrigger><SelectValue placeholder="Unassigned" /></SelectTrigger>
+                        <SelectTrigger className="w-full"><SelectValue placeholder="Unassigned" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="__none__">Keep current</SelectItem>
                           <SelectItem value="__unassign__">Unassign</SelectItem>
@@ -330,11 +344,11 @@ export default function AdminSellRequests() {
                     <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
                   </div>
 
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                     <Button variant="outline" onClick={() => setShowConvert(true)}>
                       Convert to listing <ArrowRight className="ml-1 h-4 w-4" />
                     </Button>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2 max-sm:[&>button]:flex-auto max-sm:[&>button]:px-3">
                       <Button variant="outline" onClick={() => setActive(null)}>Close</Button>
                       <Button onClick={apply} disabled={isPending}>Save changes</Button>
                     </div>
@@ -343,7 +357,7 @@ export default function AdminSellRequests() {
               ) : (
                 <>
                   <div className="rounded-lg border bg-muted/40 p-3 text-sm">
-                    Create a live listing from this sell request. Fields default from the submission — override where needed.
+                    Review the submitted details and complete the listing information.
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <div className="space-y-1.5">
@@ -376,7 +390,7 @@ export default function AdminSellRequests() {
                     <Textarea rows={3} value={conv.description} onChange={(e) => setConv({ ...conv, description: e.target.value })} />
                   </div>
 
-                  <div className="flex justify-end gap-2">
+                  <div className="flex flex-wrap justify-end gap-2 max-sm:[&>button]:flex-auto max-sm:[&>button]:px-3">
                     <Button variant="outline" onClick={() => setShowConvert(false)}>Back</Button>
                     <Button onClick={() => doConvert()} disabled={converting}>
                       {converting ? 'Creating listing…' : 'Create listing'}

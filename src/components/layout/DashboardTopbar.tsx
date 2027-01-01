@@ -1,9 +1,12 @@
+import { toast } from 'sonner';
+import { Switch } from '@/components/ui/switch';
+import { setSellerMode } from '@/services/auth.service';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, Car, Home, LayoutDashboard, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectUser } from '@/store/auth.slice';
+import { selectUser, updateUser } from '@/store/auth.slice';
 import { toggleSidebar } from '@/store/ui.slice';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
@@ -33,7 +36,17 @@ export function DashboardTopbar({
   const navigate = useNavigate();
   const qc = useQueryClient();
   const handleLogout = useLogout();
-  const { isAdmin, isStaff } = useAuth();
+  const { isAdmin, canManageListings } = useAuth();
+
+  const enableSeller = useMutation({
+    mutationFn: setSellerMode,
+    onSuccess: (seller) => {
+      dispatch(updateUser(seller));
+      toast.success('Seller mode is on. New listings need admin approval.');
+      navigate(ROUTES.admin.root);
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Could not enable seller mode')),
+  });
 
   const { data } = useQuery({
     queryKey: queryKeys.admin.notifications({ limit: 8 }),
@@ -78,11 +91,25 @@ export function DashboardTopbar({
             </Link>
           </Button>
         )}
-        {showStaffLinks && isStaff && (
-          <>
+        {showStaffLinks && user?.role === 'USER' && (
+          <label className="flex items-center gap-2 text-sm font-medium">
+            Seller mode
+            <Switch
+              checked={!!user.sellerMode}
+              disabled={!!user.sellerMode || enableSeller.isPending}
+              onCheckedChange={(checked) => {
+                if (checked && window.confirm('Turn on seller mode permanently? You can list vehicles for admin review. This cannot be undone.')) {
+                  enableSeller.mutate();
+                }
+              }}
+            />
+          </label>
+        )}
+        {showStaffLinks && canManageListings && (
+          <div className="hidden md:flex">
             <Button variant="ghost" size="sm" asChild>
               <Link to={ROUTES.admin.root}>
-                <LayoutDashboard className="mr-1 h-4 w-4" /> Staff Dashboard
+                <LayoutDashboard className="mr-1 h-4 w-4" /> Listing Dashboard
               </Link>
             </Button>
             <Button variant="ghost" size="sm" asChild>
@@ -90,7 +117,7 @@ export function DashboardTopbar({
                 <Car className="mr-1 h-4 w-4" /> Vehicles
               </Link>
             </Button>
-          </>
+          </div>
         )}
       </div>
 
@@ -166,9 +193,9 @@ export function DashboardTopbar({
             {(showAccountLink || showStaffLinks) && (
               <DropdownMenuItem onClick={() => navigate(ROUTES.account.profile)}>My Profile</DropdownMenuItem>
             )}
-            {showStaffLinks && isStaff && (
+            {showStaffLinks && canManageListings && (
               <>
-                <DropdownMenuItem onClick={() => navigate(ROUTES.admin.root)}>Staff Dashboard</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate(ROUTES.admin.root)}>Listing Dashboard</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate(ROUTES.admin.vehicles)}>Vehicles</DropdownMenuItem>
               </>
             )}

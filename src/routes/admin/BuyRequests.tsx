@@ -167,11 +167,11 @@ export default function AdminBuyRequests() {
       </div>
 
       <Dialog open={!!active} onOpenChange={(o) => !o && setActive(null)}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="sm:max-w-2xl sm:p-6">
           {active && (
             <>
               <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
+                <DialogTitle className="flex flex-wrap items-center gap-2">
                   Buy request
                   <StatusBadge label={BUY_REQUEST_STATUS_LABELS[active.status]} tone={BUY_REQUEST_STATUS_TONE[active.status]} />
                 </DialogTitle>
@@ -198,7 +198,7 @@ export default function AdminBuyRequests() {
                 <div className="space-y-1.5">
                   <Label className="text-xs">Update status</Label>
                   <Select value={newStatus} onValueChange={(v) => setNewStatus(v as any)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="__none__">Keep current</SelectItem>
                       {BUY_REQUEST_STATUS_FLOW.map((s) => <SelectItem key={s} value={s}>{BUY_REQUEST_STATUS_LABELS[s]}</SelectItem>)}
@@ -208,7 +208,7 @@ export default function AdminBuyRequests() {
                 <div className="space-y-1.5">
                   <Label className="text-xs">Assign to</Label>
                   <Select value={assignTo} onValueChange={setAssignTo}>
-                    <SelectTrigger><SelectValue placeholder="Unassigned" /></SelectTrigger>
+                    <SelectTrigger className="w-full"><SelectValue placeholder="Unassigned" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="__none__">Keep current</SelectItem>
                       <SelectItem value="__unassign__">Unassign</SelectItem>
@@ -223,7 +223,7 @@ export default function AdminBuyRequests() {
                 <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note visible to staff only…" />
               </div>
 
-              <div className="flex justify-end gap-2">
+              <div className="flex flex-wrap justify-end gap-2 max-sm:[&>button]:flex-auto max-sm:[&>button]:px-3">
                 <Button variant="outline" onClick={() => setActive(null)}>Close</Button>
                 <Button onClick={apply} disabled={isPending}>Save changes</Button>
               </div>

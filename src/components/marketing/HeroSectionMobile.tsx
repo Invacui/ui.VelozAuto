@@ -1,3 +1,4 @@
+import { HeroChecks } from './HeroChecks';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -387,7 +388,10 @@ export function HeroSectionMobile() {
 
   return (
     <section id="hero" className="mx-auto max-w-7xl space-y-6 px-4 pb-12 pt-16 sm:px-6 sm:pt-20 lg:px-8 lg:pt-24">
-      <SearchWithFilters />
+      <div className="space-y-3">
+        <SearchWithFilters />
+        <HeroChecks inline />
+      </div>
 
       <BannerCarousel vehicles={list} isLoading={isLoading} />
 

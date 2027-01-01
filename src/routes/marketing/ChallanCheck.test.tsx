@@ -111,6 +111,7 @@ describe('ChallanCheck page states', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/no pending challans found/i)).toBeInTheDocument();
+      expect(screen.getByText(/this vehicle has no challan on it/i)).toBeInTheDocument();
     });
   });
 

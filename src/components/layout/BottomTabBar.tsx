@@ -74,7 +74,7 @@ const adminTabs: TabItem[] = [
 ];
 
 const employeeTabs: TabItem[] = [
-  { to: ROUTES.admin.root, icon: LayoutDashboard, label: 'Staff', match: (p) => p === ROUTES.admin.root },
+  { to: ROUTES.admin.root, icon: LayoutDashboard, label: 'Dashboard', match: (p) => p === ROUTES.admin.root },
   {
     to: ROUTES.admin.vehicles,
     icon: Car,
@@ -98,10 +98,10 @@ const employeeTabs: TabItem[] = [
 /** Mobile bottom navigation for the user, employee and admin dashboards. */
 export function BottomTabBar() {
   const { pathname } = useLocation();
-  const { isAdmin, isStaff } = useAuth();
+  const { isAdmin, canManageListings } = useAuth();
   const tabs = pathname.startsWith(ROUTES.account.root)
     ? userTabs
-    : isStaff && !isAdmin
+    : canManageListings && !isAdmin
       ? employeeTabs
       : adminTabs;
 

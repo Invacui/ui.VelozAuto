@@ -14,6 +14,7 @@ export function useAuth() {
     role,
     isAuthenticated,
     isAdmin: role === 'ADMIN',
+    canManageListings: role === 'ADMIN' || role === 'EMPLOYEE' || !!user?.sellerMode,
     isStaff: role === 'ADMIN' || role === 'EMPLOYEE',
     logout,
   };

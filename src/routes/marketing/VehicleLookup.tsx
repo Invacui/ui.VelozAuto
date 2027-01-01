@@ -1,13 +1,11 @@
-import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { LookupHeader } from '@/components/marketing/LookupHeader';
+import { usePlateLookup } from '@/hooks/usePlateLookup';
 import { useQuery } from '@tanstack/react-query';
 import {
   AlertCircle,
   CarFront,
   FileSearch,
   Landmark,
-  Loader2,
-  Search,
   ShieldCheck,
 } from 'lucide-react';
 import { SEO } from '@/components/common/SEO';
@@ -18,73 +16,44 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/constants/routes';
 import type { Tone } from '@/constants/statusMaps';
 import { queryKeys } from '@/lib/queryKeys';
 import { getApiErrorMessage } from '@/lib/utils';
-import { registrationNumberSchema } from '@/lib/validations';
 import { getVehicleNumberDetails } from '@/services/vehicleLookup.service';
 import type { VehicleNumberDetails } from '@/types/vehicleLookup.types';
 
 const GUIDE_SECTIONS = [
   {
-    id: 'challan',
-    title: 'How to check pending e-challans by vehicle number',
+    id: 'rc-fields',
+    title: 'What does the RC status tell me?',
     points: [
-      'Search your registration number on the Parivahan eChallan portal or your state transport department website to see pending traffic fines.',
-      'Keep the last digits of the chassis and engine number handy — many state portals ask for them along with the RC number.',
-      'Ask the seller for a challan clearance receipt or a written declaration that no traffic penalties are outstanding on the vehicle.',
-      'Unpaid challans can block RC transfer at the RTO and, in several states, follow the vehicle to the new owner.',
-      'Add a "no pending challans" clause in the sale agreement and re-check the portal on the day of transfer.',
-    ],
-  },
-  {
-    id: 'safety',
-    title: 'Safety guidelines before purchasing a used vehicle',
-    points: [
-      'Verify that the RC status is ACTIVE and the registered owner name matches the seller’s government ID and sale letter.',
-      'Physically match the chassis and engine number stamped on the vehicle with the numbers printed on the RC.',
-      'Never pay token money or transfer funds before inspecting the original RC, insurance policy and RTO records.',
-      'Take an independent mechanic along for a pre-purchase inspection and a road test to check engine, brakes, suspension and electronics.',
-      'For an inter-state purchase, obtain an RTO NOC from the registering state before applying for re-registration.',
-      'Beware of cars with repeatedly changed owners, altered chassis plates, rebuilt salvage titles or missing service history.',
-    ],
-  },
-  {
-    id: 'evaluation',
-    title: 'Vehicle evaluation checklist: RC, loan and hypothecation',
-    points: [
-      'Check whether the vehicle is hypothecated (under loan). A financed vehicle cannot be transferred without lender NOC and Form 35.',
-      'Confirm NOC issuance status with the financier directly and collect the original loan closure letter before paying the balance.',
-      'Review manufacture month/year, registration year, fuel type, emission norms (such as BS VI), seating capacity and vehicle class.',
-      'Compare the odometer reading with service records, insurance claims and PUC history to spot possible tampering.',
-      'Verify that the seller has the original RC, insurance copy, PUC certificate, road tax receipt and a signed Form 29/30 for transfer.',
+      'The registration certificate (RC) status shows how the transport office recorded the vehicle at the last update.',
+      'Compare the registration number, make and model with the original RC. The owner’s name may be partly hidden for privacy.',
     ],
   },
   {
     id: 'compliance',
-    title: 'Insurance, PUC, fitness and road tax validity checks',
+    title: 'Where can I find the insurance and PUC dates?',
     points: [
-      'Ensure motor insurance is active; a lapsed policy means you cannot legally drive the vehicle home after purchase.',
-      'Get the insurance policy transferred to your name immediately after RC transfer to avoid claim rejection.',
-      'Check the Pollution Under Control (PUC) expiry date and renew it before taking delivery if it has expired.',
-      'Commercial vehicles must carry a valid fitness certificate; verify its expiry along with road tax payment status.',
-      'Renew or transfer the FASTag and check for any pending parking or toll dues linked to the registration number.',
+      'Look in the insurance and compliance section of the result to see available expiry dates for insurance and the Pollution Under Control (PUC) certificate.',
+      'If a recent renewal is missing, check the latest certificate or receipt.',
     ],
   },
   {
-    id: 'rc-fields',
-    title: 'How to read the registration details shown above',
+    id: 'evaluation',
+    title: 'What does hypothecation mean?',
     points: [
-      'Registered location and RTO code tell you where the vehicle was first registered and which regional transport office manages it.',
-      'Certificate status indicates whether the RC is ACTIVE, SUSPENDED, CANCELLED or EXPIRED at the time of the last record update.',
-      'Owner details are masked for privacy; the full name should only be verified offline against the original RC and seller ID.',
-      'Expiry dates for insurance, PUC, fitness and road tax are informational and may lag behind recent renewals at the RTO.',
-      'This lookup shows registration and compliance summary data — it does not display challan or challan-payment history.',
+      'A lender is listed against the vehicle. If the seller says the loan has been repaid, ask for the closure letter and compare it with the current RC.',
+    ],
+  },
+  {
+    id: 'safety',
+    title: 'What should I check in person?',
+    points: [
+      'Match the engine and chassis numbers on the vehicle to the original RC. Check the service history and have a mechanic inspect the vehicle.',
+      'To look for pending fines, select Challans above. Your registration number carries over.',
     ],
   },
 ];
@@ -163,7 +132,7 @@ function buildResultSections(data: VehicleNumberDetails) {
         { label: 'Registered location', value: asText(data.registered_location) },
         { label: 'State', value: asText(authority?.state_label || authority?.state_short_code) },
         { label: 'RTO code', value: asText(authority?.rto_short_code) },
-        { label: 'RC status', value: asText(data.certificate_status), tone: 'success' },
+        { label: 'RC status', value: asText(data.certificate_status), tone: /^active$/i.test(data.certificate_status ?? '') ? 'success' : 'warning' },
         { label: 'Registered owner (masked)', value: asText(data.owner_masked_name) },
         { label: 'Owner serial number', value: asText(data.owner_sequence_number) },
       ] satisfies DetailRow[],
@@ -201,29 +170,15 @@ function buildResultSections(data: VehicleNumberDetails) {
 }
 
 export default function VehicleLookup() {
-  const [input, setInput] = useState('');
-  const [plate, setPlate] = useState<string | null>(null);
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const lookup = usePlateLookup();
+  const { plate } = lookup;
 
-  const { data, isFetching, isError, error } = useQuery({
+  const { data, isFetching, isError, error, refetch } = useQuery({
     queryKey: queryKeys.vehicleLookup.byNumber(plate ?? ''),
     queryFn: () => getVehicleNumberDetails(plate as string),
     enabled: Boolean(plate),
     retry: false,
   });
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const normalized = input.trim().toUpperCase().replace(/[\s-]+/g, '');
-    const parsed = registrationNumberSchema.safeParse(normalized);
-    if (!parsed.success) {
-      setValidationError(parsed.error.issues[0]?.message ?? 'Enter a valid registration number');
-      setPlate(null);
-      return;
-    }
-    setValidationError(null);
-    setPlate(parsed.data);
-  };
 
   const resultSections = data ? buildResultSections(data) : [];
 
@@ -237,61 +192,8 @@ export default function VehicleLookup() {
         jsonLd={FAQ_JSON_LD}
       />
 
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <FileSearch className="h-5 w-5" />
-          </span>
-          <h1 className="mt-3 text-2xl font-bold sm:text-3xl">
-            Vehicle registration number lookup
-          </h1>
-          <p className="mx-auto mt-2 max-w-2xl text-muted-foreground">
-            Enter an Indian registration number to view a summary of the vehicle’s RC, RTO,
-            insurance and compliance record before you buy or sell.
-          </p>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="mx-auto mt-8 max-w-xl rounded-xl border bg-card p-5 shadow-sm">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex-1 space-y-2">
-              <Label htmlFor="registration-number">Registration number</Label>
-              <Input
-                id="registration-number"
-                name="registrationNumber"
-                placeholder="e.g. MH12AB1234"
-                autoComplete="off"
-                maxLength={15}
-                value={input}
-                onChange={(e) => {
-                  setInput(e.target.value.toUpperCase());
-                  if (validationError) setValidationError(null);
-                }}
-                aria-invalid={Boolean(validationError)}
-                className={validationError ? 'border-red-500' : undefined}
-              />
-            </div>
-            <Button type="submit" disabled={isFetching} className="sm:w-auto">
-              {isFetching ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Search className="mr-2 h-4 w-4" />
-              )}
-              {isFetching ? 'Checking…' : 'Check vehicle'}
-            </Button>
-          </div>
-          {validationError ? (
-            <p role="alert" className="mt-2 text-sm text-red-600">
-              {validationError}
-            </p>
-          ) : (
-            <p className="mt-2 text-xs text-muted-foreground">
-              Try a standard plate like MH12AB1234 or a BH-series plate like 22BH1234AA.
-            </p>
-          )}
-        </form>
+      <LookupHeader mode="vehicle" lookup={lookup} loading={isFetching} />
+      <div className="mx-auto max-w-6xl px-4 pb-16 [overflow-wrap:anywhere] sm:px-8">
 
         {isFetching && (
           <div className="mx-auto mt-8 max-w-3xl space-y-4">
@@ -303,7 +205,7 @@ export default function VehicleLookup() {
         {isError && plate && (
           <div
             role="alert"
-            className="mx-auto mt-6 flex max-w-xl gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            className="mt-6 flex gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <div>
               <p className="font-semibold">Could not retrieve details for {plate}</p>
@@ -313,13 +215,14 @@ export default function VehicleLookup() {
                   'Check the registration number and try again in a few moments.',
                 )}
               </p>
+              <button type="button" className="mt-2 font-semibold underline" onClick={() => refetch()}>Try again</button>
             </div>
           </div>
         )}
 
         {data && !isFetching && (
-          <div className="mt-8 space-y-5">
-            <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div aria-live="polite" className="mt-6 space-y-5">
+            <div className="flex flex-col gap-4 rounded-2xl border border-blue-100 bg-slate-50 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Registration details
@@ -333,11 +236,11 @@ export default function VehicleLookup() {
                   ) ?? 'Vehicle summary'}
                 </p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 {data.certificate_status && (
                   <StatusBadge
-                    label={`RC ${data.certificate_status}`}
-                    tone={/active/i.test(data.certificate_status) ? 'success' : 'warning'}
+                    className="h-auto max-w-full whitespace-normal" label={`RC ${data.certificate_status}`}
+                    tone={/^active$/i.test(data.certificate_status) ? 'success' : 'warning'}
                   />
                 )}
                 {data.model_image_url && (
@@ -357,7 +260,7 @@ export default function VehicleLookup() {
                 if (rows.length === 0) return null;
                 const Icon = section.icon;
                 return (
-                  <section key={section.title} className="rounded-xl border bg-card p-5 shadow-sm">
+                  <section key={section.title} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
                     <div className="flex items-center gap-2">
                       <Icon className="h-4 w-4 text-primary" />
                       <h3 className="text-base font-semibold">{section.title}</h3>
@@ -366,11 +269,11 @@ export default function VehicleLookup() {
                       {rows.map((row) => (
                         <div
                           key={row.label}
-                          className="flex items-start justify-between gap-4 py-2 first:pt-0 last:pb-0">
+                          className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-3 py-2 first:pt-0 last:pb-0">
                           <dt className="text-muted-foreground">{row.label}</dt>
                           <dd className="text-right font-medium">
                             {row.tone ? (
-                              <StatusBadge label={row.value as string} tone={row.tone} />
+                              <StatusBadge className="h-auto max-w-full whitespace-normal" label={row.value as string} tone={row.tone} />
                             ) : (
                               row.value
                             )}
@@ -390,18 +293,15 @@ export default function VehicleLookup() {
           </div>
         )}
 
-        <section className="mx-auto mt-14 max-w-3xl">
-          <h2 className="text-xl font-bold">Challan, evaluation & purchase safety guide</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Everything you should verify using a registration number before buying a used vehicle.
-          </p>
-          <Accordion type="single" collapsible className="mt-5">
+        <section className="mt-10 grid gap-5 lg:mt-14 lg:grid-cols-[1fr_2fr] lg:gap-12">
+          <h2 className="text-2xl font-bold tracking-tight text-[#0a2548] sm:text-3xl">Reading your vehicle record</h2>
+          <Accordion type="single" collapsible className="divide-y rounded-none border-x-0">
             {GUIDE_SECTIONS.map((section) => (
               <AccordionItem key={section.id} value={section.id}>
-                <AccordionTrigger className="text-left text-sm font-semibold">
+                <AccordionTrigger className="items-center px-0 py-5 text-left text-sm font-semibold text-slate-800 hover:text-blue-700 hover:no-underline focus-visible:ring-2 focus-visible:ring-inset sm:text-base">
                   {section.title}
                 </AccordionTrigger>
-                <AccordionContent className="text-sm text-muted-foreground">
+                <AccordionContent className="px-0 text-sm leading-6 text-slate-600">
                   <ul className="list-disc space-y-2 pl-5">
                     {section.points.map((point) => (
                       <li key={point}>{point}</li>
@@ -413,26 +313,6 @@ export default function VehicleLookup() {
           </Accordion>
         </section>
 
-        <section className="mx-auto mt-10 max-w-3xl rounded-xl border bg-muted/40 p-6 text-sm">
-          <h2 className="font-semibold">Ready to take the next step?</h2>
-          <p className="mt-1 text-muted-foreground">
-            Browse inspected vehicles, compare variants or estimate your loan instalment.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Button asChild size="sm" variant="default">
-              <Link to={ROUTES.challanCheck}>Check pending challans</Link>
-            </Button>
-            <Button asChild size="sm" variant="outline">
-              <Link to={ROUTES.vehicles}>Browse vehicles</Link>
-            </Button>
-            <Button asChild size="sm" variant="outline">
-              <Link to={ROUTES.sell}>Sell your vehicle</Link>
-            </Button>
-            <Button asChild size="sm" variant="outline">
-              <Link to={ROUTES.emiCalculator}>EMI calculator</Link>
-            </Button>
-          </div>
-        </section>
       </div>
     </>
   );

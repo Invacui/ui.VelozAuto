@@ -1,3 +1,4 @@
+import { HeroChecks } from './HeroChecks';
 import { useRef } from 'react';
 import { ArrowDown, Facebook, Instagram, Linkedin } from 'lucide-react';
 import gsap from 'gsap';
@@ -149,7 +150,7 @@ export function HeroSection() {
             loading="eager"
             {...{ fetchpriority: 'high' }}
             decoding="async"
-            className="z-30 mx-auto size-[92%] will-change-transform lg:size-[70%]"
+            className="z-30 mx-auto size-[92%] will-change-transform lg:h-auto lg:w-[70%] lg:max-h-[max(180px,calc(100svh-370px))] lg:object-contain"
           />
 
           {/* Desktop-only search form, revealed as the car slides away */}
@@ -166,6 +167,7 @@ export function HeroSection() {
             </div>
           </div>
         </div>
+        <div className="mt-3 mb-5"><HeroChecks /></div>
       </div>
 
       <div

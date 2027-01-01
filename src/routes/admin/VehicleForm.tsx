@@ -1,3 +1,4 @@
+import { useAuth } from '@/hooks/useAuth';
 ﻿import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -18,7 +19,7 @@ import { Combobox } from '@/components/ui/combobox';
 import { SEO } from '@/components/common/SEO';
 import { MediaUpload, type MediaItem } from '@/components/common/MediaUpload';
 import {
-  getAdminVehicle, createVehicle, updateVehicle, addVehicleImages, addVehicleImageUrls, removeVehicleImage,
+  updateVehicleStatus, getAdminVehicle, createVehicle, updateVehicle, addVehicleImages, addVehicleImageUrls, removeVehicleImage,
 } from '@/services/vehicle.service';
 import { listBrands, listLocations, createBrand, createLocation } from '@/services/master.service';
 import { queryKeys } from '@/lib/queryKeys';
@@ -115,6 +116,7 @@ const EMPTY: Partial<FormValues> = {
 };
 
 export default function VehicleForm() {
+  const { user, isAdmin } = useAuth();
   const { id } = useParams();
   const isEdit = !!id;
   const navigate = useNavigate();
@@ -123,7 +125,7 @@ export default function VehicleForm() {
   const originalImageIds = useRef<string[]>([]);
 
   const { data: existing } = useQuery({
-    queryKey: queryKeys.vehicles.adminDetail(id || ''),
+    queryKey: [...queryKeys.vehicles.adminDetail(id || ''), user?.id, user?.role],
     queryFn: () => getAdminVehicle(id!),
     enabled: isEdit,
   });
@@ -223,11 +225,10 @@ export default function VehicleForm() {
   const commercialRows = rowsOf(9);
   const caravanRows = rowsOf(5);
   const locationRows = rowsOf(4);
-  const publishRows = rowsOf(2);
   const sideBySide = (a: number, b: number) =>
     a === b ? 'grid gap-5 xl:grid-cols-2 xl:items-start' : 'space-y-5';
 
-  const { mutateAsync: save, isPending } = useMutation({
+  const { mutate: save, isPending } = useMutation({
     mutationFn: async (values: FormValues) => {
       const payload: any = {
         ...(values as any),
@@ -240,6 +241,14 @@ export default function VehicleForm() {
       if (payload.category !== 'COMMERCIAL') delete payload.subCategory;
       if (payload.price === undefined || payload.price === '') delete payload.price;
       if (payload.priceMax === undefined || payload.priceMax === '') delete payload.priceMax;
+      const publish = isAdmin && payload.status === 'ACTIVE' && existing?.status !== 'ACTIVE';
+      if (publish && !images.length) throw new Error('Add a photo before publishing.');
+      if (publish || !isAdmin) delete payload.status;
+      if (!isAdmin) {
+        delete payload.isFeatured;
+        delete payload.isInspected;
+        delete payload.inspectionScore;
+      }
       const vehicle = isEdit ? await updateVehicle(id!, payload) : await createVehicle(payload);
 
       // Delete existing photos the user removed (only real backend image ids).
@@ -267,11 +276,13 @@ export default function VehicleForm() {
           addedUrls.map((i) => ({ url: i.url, tag: i.tag || 'EXTERIOR' })),
         );
       }
+      if (publish) await updateVehicleStatus(vehicle.id, 'ACTIVE');
       return vehicle;
     },
     onSuccess: () => {
-      toast.success(isEdit ? 'Vehicle updated' : 'Vehicle created');
-      qc.invalidateQueries({ queryKey: ['vehicles', 'admin'] });
+      toast.success(!isAdmin ? 'Draft saved for admin review' : isEdit ? 'Vehicle updated' : 'Vehicle created');
+      qc.invalidateQueries({ queryKey: ['vehicles'] });
+      qc.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
       navigate(ROUTES.admin.vehicles);
     },
     onError: (err) => {
@@ -327,11 +338,11 @@ export default function VehicleForm() {
             </Button>
             <div>
               <h1 className="text-xl font-bold">{isEdit ? 'Edit vehicle' : 'Add vehicle'}</h1>
-              <p className="text-sm text-muted-foreground">Fill in the details below, then save.</p>
+              <p className="text-sm text-muted-foreground">{isAdmin ? 'Fill in the details below, then save.' : isEdit ? 'Saving returns this listing to draft until an admin approves it again.' : 'Save as a draft for admin approval. Add a photo so it can go live.'}</p>
             </div>
           </div>
           <Button type="submit" disabled={isPending}>
-            {isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : <><Save className="mr-1 h-4 w-4" /> Save</>}
+            {isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : <><Save className="mr-1 h-4 w-4" /> {isAdmin ? 'Save' : 'Save draft'}</>}
           </Button>
         </div>
 
@@ -373,11 +384,11 @@ export default function VehicleForm() {
                       const b = filteredBrands.find((x) => x.name === v);
                       setValue('brand', (b?._id || b?.id) ?? '', { shouldValidate: true });
                     }}
-                    onCreate={(name) => { if (name) void addBrand(name); }}
+                    onCreate={isAdmin ? (name) => { if (name) void addBrand(name); } : undefined}
                     options={filteredBrands.map((b) => ({ value: b.name, label: b.name }))}
                     placeholder="Select brand"
-                    searchPlaceholder="Search or add a brand…"
-                    emptyText={creatingBrand ? 'Adding brand…' : 'No brand found — type to add.'}
+                    searchPlaceholder="Search brands"
+                    emptyText={creatingBrand ? 'Adding brand…' : 'No brand found.'}
                   />
                 </F>
                 <F label="Model" error={errors.model?.message}><Input {...register('model')} /></F>
@@ -450,10 +461,10 @@ export default function VehicleForm() {
                     <SelectContent>{TYRE_CONDITIONS.map((t) => <SelectItem key={t} value={t}>{titleCase(t)}</SelectItem>)}</SelectContent>
                   </Select>
                 </F>
-                <F label="Inspection score (1–10)"><Input type="number" {...register('inspectionScore')} /></F>
+                {isAdmin && <F label="Inspection score (1–10)"><Input type="number" {...register('inspectionScore')} /></F>}
                 <div className="flex items-center gap-2 self-end pb-2"><Switch checked={!!watch('floodDamage')} onCheckedChange={(v) => setValue('floodDamage', v)} /> <span className="text-sm">Flood damaged</span></div>
                 <div className="flex items-center gap-2 self-end pb-2"><Switch checked={!!watch('serviceHistoryAvailable')} onCheckedChange={(v) => setValue('serviceHistoryAvailable', v)} /> <span className="text-sm">Service history available</span></div>
-                <div className="flex items-center gap-2 self-end pb-2"><Switch checked={!!watch('isInspected')} onCheckedChange={(v) => setValue('isInspected', v)} /> <span className="text-sm">Inspected</span></div>
+                {isAdmin && <div className="flex items-center gap-2 self-end pb-2"><Switch checked={!!watch('isInspected')} onCheckedChange={(v) => setValue('isInspected', v)} /> <span className="text-sm">Inspected</span></div>}
               </div>
               <F label="Modifications"><Textarea rows={2} {...register('modifications')} /></F>
             </Section>
@@ -486,11 +497,11 @@ export default function VehicleForm() {
                     <Combobox
                       value={watch('locationState') || ''}
                       onChange={(v) => setValue('locationState', v, { shouldValidate: true })}
-                      onCreate={(name) => { if (name) addState.mutate(name); }}
+                      onCreate={isAdmin ? (name) => { if (name) addState.mutate(name); } : undefined}
                       options={states.map((s) => ({ value: s, label: s }))}
                       placeholder="Select state"
-                      searchPlaceholder="Search or add a state�"
-                      emptyText={addState.isPending ? 'Adding state�' : 'No state found � type to add.'}
+                      searchPlaceholder="Search states"
+                      emptyText={addState.isPending ? 'Adding state...' : 'No state found.'}
                     />
                   </F>
                   <F label="City" error={errors.locationCity?.message}><Input {...register('locationCity')} /></F>
@@ -517,11 +528,11 @@ export default function VehicleForm() {
                     <Combobox
                       value={watch('locationState') || ''}
                       onChange={(v) => setValue('locationState', v, { shouldValidate: true })}
-                      onCreate={(name) => { if (name) addState.mutate(name); }}
+                      onCreate={isAdmin ? (name) => { if (name) addState.mutate(name); } : undefined}
                       options={states.map((s) => ({ value: s, label: s }))}
                       placeholder="Select state"
-                      searchPlaceholder="Search or add a state�"
-                      emptyText={addState.isPending ? 'Adding state�' : 'No state found � type to add.'}
+                      searchPlaceholder="Search states"
+                      emptyText={addState.isPending ? 'Adding state...' : 'No state found.'}
                     />
                   </F>
                   <F label="City" error={errors.locationCity?.message}><Input {...register('locationCity')} /></F>
@@ -531,18 +542,18 @@ export default function VehicleForm() {
               </Section>
             </div>
           ) : (
-            <div className={sideBySide(locationRows, publishRows)}>
+            <div className="space-y-5">
               <Section title="Location">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <F label="State" error={errors.locationState?.message}>
                     <Combobox
                       value={watch('locationState') || ''}
                       onChange={(v) => setValue('locationState', v, { shouldValidate: true })}
-                      onCreate={(name) => { if (name) addState.mutate(name); }}
+                      onCreate={isAdmin ? (name) => { if (name) addState.mutate(name); } : undefined}
                       options={states.map((s) => ({ value: s, label: s }))}
                       placeholder="Select state"
-                      searchPlaceholder="Search or add a state�"
-                      emptyText={addState.isPending ? 'Adding state�' : 'No state found � type to add.'}
+                      searchPlaceholder="Search states"
+                      emptyText={addState.isPending ? 'Adding state...' : 'No state found.'}
                     />
                   </F>
                   <F label="City" error={errors.locationCity?.message}><Input {...register('locationCity')} /></F>
@@ -550,20 +561,20 @@ export default function VehicleForm() {
                   <F label="Yard name"><Input {...register('yardName')} /></F>
                 </div>
               </Section>
-
-              <Section title="Publish">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <F label="Status">
-                    <Select value={watch('status') || 'DRAFT'} onValueChange={(v) => setValue('status', v)}>
-                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                      <SelectContent>{VEHICLE_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </F>
-                  <div className="flex items-center gap-2 self-end pb-2"><Switch checked={!!watch('isFeatured')} onCheckedChange={(v) => setValue('isFeatured', v)} /> <span className="text-sm">Feature on homepage</span></div>
-                </div>
-              </Section>
             </div>
           )}
+
+          {isAdmin && <Section title="Publish">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <F label="Status">
+                <Select value={watch('status') || 'DRAFT'} onValueChange={(v) => setValue('status', v)}>
+                  <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectContent>{VEHICLE_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
+                </Select>
+              </F>
+              <div className="flex items-center gap-2 self-end pb-2"><Switch checked={!!watch('isFeatured')} onCheckedChange={(v) => setValue('isFeatured', v)} /> <span className="text-sm">Feature on homepage</span></div>
+            </div>
+          </Section>}
 
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:items-start">
             <Section title="Photos">
@@ -588,7 +599,7 @@ export default function VehicleForm() {
 
         <div className="flex justify-end">
           <Button type="submit" disabled={isPending}>
-            {isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : <><Save className="mr-1 h-4 w-4" /> Save vehicle</>}
+            {isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : <><Save className="mr-1 h-4 w-4" /> {isAdmin ? 'Save vehicle' : 'Save draft'}</>}
           </Button>
         </div>
       </form>

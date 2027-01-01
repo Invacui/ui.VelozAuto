@@ -117,7 +117,7 @@ export function BuyRequestModal({ open, onOpenChange, vehicle, requestType = 'EN
         }
       }}
     >
-      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto scrollbar-thin">
+      <DialogContent className="max-h-[90vh] sm:max-w-lg overflow-y-auto scrollbar-thin">
         {submitted ? (
           <div className="flex flex-col items-center gap-3 py-8 text-center">
             <CheckCircle2 className="h-12 w-12 text-green-500" />

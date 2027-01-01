@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { roleHome } from '@/guards/AuthGuard';
 import { useAuth } from "@/hooks/useAuth";
 import { useLogout } from "@/hooks/useLogout";
 import { ROUTES } from "@/constants/routes";
@@ -71,7 +72,9 @@ const stagger = (open: boolean, index: number): CSSProperties =>
 
 export function Header() {
   const { pathname } = useLocation();
-  const { user, isStaff, isAuthenticated, logout } = useAuth();
+  const { user, canManageListings, isStaff, isAuthenticated, logout } = useAuth();
+  const dashboard = roleHome(user?.role);
+  const dashboardLabel = canManageListings && !isStaff ? "My Dashboard" : "Dashboard";
   const handleLogout = useLogout();
   const isLanding = pathname === ROUTES.home;
 
@@ -149,18 +152,18 @@ export function Header() {
       ? [
           {
             key: "dashboard",
-            label: isStaff ? "My Dashboard" : "Dashboard",
-            action: { kind: "link", to: ROUTES.account.overview } as MenuAction,
+            label: dashboardLabel,
+            action: { kind: "link", to: dashboard } as MenuAction,
           },
         ]
       : []),
-    ...(isStaff
+    ...(canManageListings
       ? [
-          {
+          ...(!isStaff ? [{
             key: "staff-dashboard",
-            label: "Staff Dashboard",
+            label: "Listing Dashboard",
             action: { kind: "link", to: ROUTES.admin.root } as MenuAction,
-          },
+          }] : []),
           {
             key: "staff-vehicles",
             label: "Vehicles",
@@ -396,24 +399,24 @@ export function Header() {
                   <ul className="m-0 flex list-none flex-col gap-1 p-0">
                     <li className="m-0 list-none p-0">
                       <NavLink
-                        to={ROUTES.account.overview}
+                        to={dashboard}
                         onClick={closeMenu}
                         className="relative py-1.5 pl-1 text-xs font-semibold tracking-widest text-white/60 transition-colors duration-300 hover:text-primary">
                         <LayoutDashboard className="mr-2 inline-block h-3 w-3" />
-                        {isStaff ? "My Dashboard" : "Dashboard"}
+                        {dashboardLabel}
                       </NavLink>
                     </li>
-                    {isStaff && (
+                    {canManageListings && (
                       <>
-                        <li className="m-0 list-none p-0">
+                        {!isStaff && <li className="m-0 list-none p-0">
                           <NavLink
                             to={ROUTES.admin.root}
                             onClick={closeMenu}
                             className="relative py-1.5 pl-1 text-xs font-semibold tracking-widest text-white/60 transition-colors duration-300 hover:text-primary">
                             <LayoutDashboard className="mr-2 inline-block h-3 w-3" />
-                            Staff Dashboard
+                            Listing Dashboard
                           </NavLink>
-                        </li>
+                        </li>}
                         <li className="m-0 list-none p-0">
                           <NavLink
                             to={ROUTES.admin.vehicles}

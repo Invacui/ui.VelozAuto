@@ -16,8 +16,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { formatINRCompact, relativeTime } from '@/lib/utils';
 
 export default function AdminDashboard() {
-  const { isAdmin } = useAuth();
-  const { data, isLoading } = useQuery({ queryKey: queryKeys.admin.dashboard(), queryFn: getDashboard });
+  const { isAdmin, user } = useAuth();
+  const { data, isLoading } = useQuery({ queryKey: [...queryKeys.admin.dashboard(), user?.id, user?.role], queryFn: getDashboard });
 
   if (isLoading || !data) {
     return (
@@ -42,8 +42,13 @@ export default function AdminDashboard() {
       <SEO title="Admin dashboard" noindex />
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold">Dashboard</h1>
-          <p className="text-sm text-muted-foreground">Overview of your marketplace activity.</p>
+          <h1 className="text-xl font-bold">{isAdmin ? 'Dashboard' : 'My listings'}</h1>
+          {!isAdmin && (
+            <Link className="my-3 inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground" to={ROUTES.admin.vehicleNew}>
+              Add vehicle
+            </Link>
+          )}
+          <p className="text-sm text-muted-foreground">{isAdmin ? 'Overview of your marketplace activity.' : 'Drafts are private until an admin approves them. We will email you when your listing goes live.'}</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

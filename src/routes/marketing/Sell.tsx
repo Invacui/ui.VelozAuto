@@ -142,7 +142,7 @@ export default function Sell() {
         <div className="mt-4 rounded-lg border bg-muted/40 p-3 text-sm">
           Request ID: <span className="font-mono font-semibold">{createdId}</span>
         </div>
-        <div className="mt-6 flex justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button asChild variant="outline"><Link to={ROUTES.home}>Back to home</Link></Button>
           {user && <Button asChild><Link to={ROUTES.account.sellRequests}>View my requests</Link></Button>}
         </div>

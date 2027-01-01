@@ -8,6 +8,7 @@ export interface User {
   phone?: string | null;
   role: UserRole;
   isVendor?: boolean;
+  sellerMode?: boolean;
   companyName?: string | null;
   emailVerified: boolean;
   phoneVerified: boolean;

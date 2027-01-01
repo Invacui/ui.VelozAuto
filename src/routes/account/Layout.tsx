@@ -20,7 +20,7 @@ const mainNavItems: SidebarNavItem[] = [
 ];
 
 const staffNavItems: SidebarNavItem[] = [
-  { to: ROUTES.admin.root, icon: Building2, label: 'Staff Dashboard' },
+  { to: ROUTES.admin.root, icon: Building2, label: 'Listing Dashboard' },
   { to: ROUTES.admin.vehicles, icon: Car, label: 'My Vehicles' },
 ];
 
@@ -30,8 +30,8 @@ const bottomNavItems: SidebarNavItem[] = [
 
 /** Logged-in user shell using the same dashboard layout as the admin area. */
 export function AccountLayout() {
-  const { isStaff } = useAuth();
-  const visibleMainNav = isStaff
+  const { canManageListings } = useAuth();
+  const visibleMainNav = canManageListings
     ? [mainNavItems[0], ...staffNavItems, ...mainNavItems.slice(1)]
     : mainNavItems;
 
@@ -67,8 +67,8 @@ export function AccountLayout() {
 }
 
 export function AccountTabs() {
-  const { isStaff } = useAuth();
-  const tabs = isStaff
+  const { canManageListings } = useAuth();
+  const tabs = canManageListings
     ? [mainNavItems[0], ...staffNavItems, ...mainNavItems.slice(1), ...bottomNavItems]
     : [...mainNavItems, ...bottomNavItems];
 

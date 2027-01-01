@@ -1,3 +1,4 @@
+import { useAuth } from '@/hooks/useAuth';
 ﻿import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,7 +13,7 @@ import { SEO } from '@/components/common/SEO';
 import { DataTable, type Column } from '@/components/admin/DataTable';
 import { Pagination } from '@/components/common/Pagination';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
-import { listAllVehicles, updateVehicleStatus, deleteVehicle } from '@/services/vehicle.service';
+import { listMyVehicles, listAllVehicles, updateVehicleStatus, deleteVehicle } from '@/services/vehicle.service';
 import { queryKeys } from '@/lib/queryKeys';
 import { ROUTES } from '@/constants/routes';
 import { VEHICLE_CATEGORIES, VEHICLE_STATUSES, CATEGORY_LABELS } from '@/constants/vehicleEnums';
@@ -21,6 +22,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import type { VehicleCard, VehicleStatus } from '@/types/vehicle.types';
 
 export default function AdminVehicles() {
+  const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [q, setQ] = useState('');
@@ -39,19 +41,19 @@ export default function AdminVehicles() {
   };
 
   const { data, isLoading } = useQuery({
-    queryKey: queryKeys.vehicles.adminAll(params),
-    queryFn: () => listAllVehicles(params),
+    queryKey: [...queryKeys.vehicles.adminAll(params), user?.id, user?.role],
+    queryFn: () => isAdmin ? listAllVehicles(params) : listMyVehicles(params),
   });
 
   const { mutate: changeStatus } = useMutation({
     mutationFn: ({ id, s }: { id: string; s: VehicleStatus }) => updateVehicleStatus(id, s),
-    onSuccess: () => { toast.success('Status updated'); qc.invalidateQueries({ queryKey: ['vehicles', 'admin'] }); },
+    onSuccess: () => { toast.success('Status updated'); qc.invalidateQueries({ queryKey: ['vehicles'] }); qc.invalidateQueries({ queryKey: queryKeys.admin.dashboard() }); },
     onError: (err) => toast.error(getApiErrorMessage(err, 'Could not update status')),
   });
 
   const { mutate: remove, isPending: deleting } = useMutation({
     mutationFn: (id: string) => deleteVehicle(id),
-    onSuccess: () => { toast.success('Vehicle deleted'); setToDelete(null); qc.invalidateQueries({ queryKey: ['vehicles', 'admin'] }); },
+    onSuccess: () => { toast.success('Vehicle deleted'); setToDelete(null); qc.invalidateQueries({ queryKey: ['vehicles'] }); qc.invalidateQueries({ queryKey: queryKeys.admin.dashboard() }); },
     onError: (err) => toast.error(getApiErrorMessage(err, 'Could not delete vehicle')),
   });
 
@@ -100,7 +102,7 @@ export default function AdminVehicles() {
     {
       key: 'status',
       header: 'Status',
-      render: (v) => (
+      render: (v) => !isAdmin ? (v.status === 'DRAFT' ? 'Draft - awaiting approval' : v.status) : (
         <Select value={v.status} onValueChange={(s) => changeStatus({ id: v.id, s: s as VehicleStatus })}>
           <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -115,9 +117,9 @@ export default function AdminVehicles() {
       header: '',
       render: (v) => (
         <div className="flex items-center gap-1">
-          <Button size="icon-sm" variant="ghost" asChild aria-label="View">
+          {['ACTIVE', 'RESERVED', 'SOLD'].includes(v.status) && <Button size="icon-sm" variant="ghost" asChild aria-label="View">
             <Link to={ROUTES.vehicleDetail(v.slug)} target="_blank"><ExternalLink className="size-3.5" /></Link>
-          </Button>
+          </Button>}
           <Button size="icon-sm" variant="ghost" aria-label="Edit" onClick={() => navigate(ROUTES.admin.vehicleEdit(v.id))}>
             <Pencil className="size-3.5" />
           </Button>
