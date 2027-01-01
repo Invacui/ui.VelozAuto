@@ -8,6 +8,8 @@ Allow: /
 Disallow: /admin/
 Disallow: /account/
 Disallow: /api/
+Disallow: /vehicle-lookup?
+Disallow: /challan-check?
 
 Sitemap: __SITE_URL__/sitemap.xml
 `;

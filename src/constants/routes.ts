@@ -7,6 +7,7 @@ export const ROUTES = {
   sell: '/sell',
   emiCalculator: '/emi-calculator',
   vehicleLookup: '/vehicle-lookup',
+  challanCheck: '/challan-check',
   about: '/about',
   contact: '/contact',
   faq: '/faq',

@@ -4,5 +4,7 @@ Allow: /
 Disallow: /admin/
 Disallow: /account/
 Disallow: /api/
+Disallow: /vehicle-lookup?
+Disallow: /challan-check?
 
 Sitemap: https://velozauto.in/sitemap.xml

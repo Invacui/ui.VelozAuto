@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { SEO } from '@/components/common/SEO';
 import { HeroSection } from '@/components/marketing/HeroSection';
 import { HeroSectionMobile } from '@/components/marketing/HeroSectionMobile';
+import { ToolCards } from '@/components/marketing/ToolCards';
 import { SectionGutter } from '@/components/marketing/SectionGutter';
 import { SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION } from '@/lib/seo';
 
@@ -42,6 +43,7 @@ export default function Home() {
 
       <div className="hidden lg:block"><HeroSection /></div>
       <div className="lg:hidden"><HeroSectionMobile /></div>
+      <ToolCards />
       {withSection(<BuySellPromo />)}
       <div className="hidden md:block">{withSection(<Featured />)}</div>
       {withSection(<CategoryShowcase />)}

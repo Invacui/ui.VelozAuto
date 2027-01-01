@@ -43,6 +43,7 @@ const NAV = [
 
 const USEFUL_LINKS = [
   { label: "Vehicle RC lookup", to: ROUTES.vehicleLookup },
+  { label: "Challan check", to: ROUTES.challanCheck },
   { label: "FAQ", to: ROUTES.faq },
   { label: "Privacy policy", to: ROUTES.privacy },
   { label: "Terms of use", to: ROUTES.terms },

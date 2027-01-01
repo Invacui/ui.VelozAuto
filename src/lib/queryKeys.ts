@@ -32,6 +32,10 @@ export const queryKeys = {
     byNumber: (registrationNumber: string) =>
       ['vehicleLookup', 'number', registrationNumber.toUpperCase()] as const,
   },
+  challan: {
+    byNumber: (registrationNumber: string) =>
+      ['challan', 'number', registrationNumber.toUpperCase()] as const,
+  },
   master: {
     brands: (params?: any) => ['master', 'brands', params] as const,
     models: (params?: any) => ['master', 'models', params] as const,

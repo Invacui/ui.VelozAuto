@@ -19,6 +19,7 @@ const Wishlist = lazy(() => import('@/routes/marketing/Wishlist'));
 const Sell = lazy(() => import('@/routes/marketing/Sell'));
 const EmiCalculator = lazy(() => import('@/routes/marketing/EmiCalculator'));
 const VehicleLookup = lazy(() => import('@/routes/marketing/VehicleLookup'));
+const ChallanCheck = lazy(() => import('@/routes/marketing/ChallanCheck'));
 const About = lazy(() => import('@/routes/marketing/About'));
 const Contact = lazy(() => import('@/routes/marketing/Contact'));
 const Faq = lazy(() => import('@/routes/marketing/Faq'));
@@ -92,6 +93,7 @@ export const router = createBrowserRouter([
       { path: 'sell', element: withSuspense(<Sell />) },
       { path: 'emi-calculator', element: withSuspense(<EmiCalculator />) },
       { path: 'vehicle-lookup', element: withSuspense(<VehicleLookup />) },
+      { path: 'challan-check', element: withSuspense(<ChallanCheck />) },
       { path: 'about', element: withSuspense(<About />) },
       { path: 'contact', element: withSuspense(<Contact />) },
       { path: 'faq', element: withSuspense(<Faq />) },

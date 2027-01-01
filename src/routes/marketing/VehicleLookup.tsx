@@ -233,6 +233,7 @@ export default function VehicleLookup() {
         title="Vehicle registration number lookup"
         description="Check vehicle RC status, RTO, model, insurance, PUC, fitness and hypothecation by registration number. Plus challan and used-car safety checks."
         url={ROUTES.vehicleLookup}
+        noindex={Boolean(plate)}
         jsonLd={FAQ_JSON_LD}
       />
 
@@ -419,6 +420,9 @@ export default function VehicleLookup() {
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button asChild size="sm" variant="default">
+              <Link to={ROUTES.challanCheck}>Check pending challans</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
               <Link to={ROUTES.vehicles}>Browse vehicles</Link>
             </Button>
             <Button asChild size="sm" variant="outline">
